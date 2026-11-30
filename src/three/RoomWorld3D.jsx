@@ -25,7 +25,7 @@ export default function RoomWorld3D({
   scene, theme, phase, weather, lamp = null,   // lamp: true 開／false 關／null 照晝夜自動
   pets = [], petMoods = {}, decos = [], garden = [], flowerDecos = [], nests = {}, toy = null, tool = null,
   avatar = null,   // 安安的化身造型設定（null＝不顯示），見 avatarMesh.js 的 DEFAULT_AVATAR
-  onPetClick, onDecoMove, onPlantTap, onFlowerTap, onFloorTap, onWindowTap, onToyReach, onPetPos, onPetNest,
+  onPetClick, onDecoMove, onPlantTap, onFlowerTap, onFloorTap, onWindowTap, onToyReach, onPetPos, onPetNest, onAvatarPos,
 }) {
   const canvasRef = useRef(null)
   const engineRef = useRef(null)
@@ -34,7 +34,7 @@ export default function RoomWorld3D({
   const cb = useRef({})
   const live = useRef({ toy: null, tool: null })
   useEffect(() => {
-    cb.current = { onPetClick, onDecoMove, onPlantTap, onFlowerTap, onFloorTap, onWindowTap, onToyReach, onPetPos, onPetNest }
+    cb.current = { onPetClick, onDecoMove, onPlantTap, onFlowerTap, onFloorTap, onWindowTap, onToyReach, onPetPos, onPetNest, onAvatarPos }
     live.current = { toy, tool, weather, phase, scene, nests }
   })
 
@@ -169,6 +169,7 @@ export default function RoomWorld3D({
           }
           av.group.position.set(toWorldX(av.pos.x), 0, toWorldZ(av.pos.y))
           av.group.rotation.y = av.facing
+          cb.current.onAvatarPos?.({ x: av.pos.x, y: av.pos.y })
           const bob = av.walking ? Math.abs(Math.sin(t * 6)) * 0.03 : Math.sin(t * 1.4 + av.seed) * 0.008
           const parts2 = av.group.userData.parts
           if (parts2?.body) {

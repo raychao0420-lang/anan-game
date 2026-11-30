@@ -97,11 +97,13 @@ const MEET_EMOJIS = ['💕', '🎶', '✨']    // 相遇互動表情（好朋友
 
 // ── 第4彈：主題壁紙＋拍照＋環境音 ─────────────────────────────────────────
 // 主題壁紙（shop theme_* 擺放後整室換裝，一次一款）；各主題有「覺得像家」的寵物冒泡泡
-const THEME_IDS = { theme_forest: 'forest', theme_ocean: 'ocean', theme_space: 'space' }
+const THEME_IDS = { theme_forest: 'forest', theme_ocean: 'ocean', theme_space: 'space', theme_winter: 'winter' }
 const THEME_MOODS = {
   forest: { lulu: '🌿', kitsune: '🍄', beaver: '🪵', hamster: '🌰', mejiro: '🌸', xiaohu: '🐾' },
   ocean:  { hana: '🫧', kotaro: '🫧', seal: '🐟', penguin: '🐠', feifei: '🌊' },
   space:  { twinkle: '⭐', luna: '🌙', pluto: '🪐', xiaoq: '🔭', owl: '✨' },
+  // 第十季《狐火的心願》：小焰最愛雪國（牠就是從那裡來的），企鵝、海豹、信天翁也覺得像家
+  winter: { xiaoyan: '❄️', penguin: '🐧', seal: '🐚', feifei: '🌬️' },
 }
 
 // ── 第5彈：跟寵物玩（丟零食＋玩具球＋摸摸加心情） ─────────────────────────
@@ -1048,17 +1050,19 @@ export default function HomeRoomScreen({ onNavigate }) {
     say(`📦 把「${it?.name || '家具'}」收回背包了，想擺回來再去背包點一下`)
   }, [tool, toggleHomeItem, say])
 
-  // 相遇配對：任兩隻已解鎖寵物距離 < MEET_DIST
+  // 相遇配對：任兩隻已解鎖寵物距離 < MEET_DIST（安安的化身也算一份，跟寵物面對面就冒泡泡）
   const meetings = []
   const meetPartner = {}
-  const posIds = scenePets.map(([id]) => id).filter((id) => petPositions[id])
+  const posIds = [...scenePets.map(([id]) => id), 'anan'].filter((id) => petPositions[id])
   for (let i = 0; i < posIds.length; i++) {
     for (let j = i + 1; j < posIds.length; j++) {
       const a = posIds[i], b = posIds[j]
       const pa = petPositions[a], pb = petPositions[b]
       if (Math.hypot(pa.x - pb.x, pa.y - pb.y) < MEET_DIST) {
         const pair = [a, b].sort().join('-')
-        const emoji = pair === 'hana-kotaro' ? '💞' : MEET_EMOJIS[pair.length % MEET_EMOJIS.length]
+        const emoji = pair === 'hana-kotaro' ? '💞'
+          : (a === 'anan' || b === 'anan') ? '🥰'
+          : MEET_EMOJIS[pair.length % MEET_EMOJIS.length]
         meetings.push({ key: pair, x: (pa.x + pb.x) / 2, y: Math.min(pa.y, pb.y), emoji })
         meetPartner[a] = pb.x
         meetPartner[b] = pa.x
@@ -1112,6 +1116,7 @@ export default function HomeRoomScreen({ onNavigate }) {
               toy={toy}
               tool={tool}
               avatar={avatarConfig}
+              onAvatarPos={(p) => reportPos('anan', p)}
               onPetClick={handlePetClick}
               onDecoMove={(id, p) => moveHomeDeco(id, p.x, p.y, p.scale)}
               onPlantTap={(key) => {

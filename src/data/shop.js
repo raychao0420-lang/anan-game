@@ -133,6 +133,7 @@ export const SHOP_ITEMS = [
   { id: 'theme_forest', name: '森林小屋壁紙', emoji: '🌲', category: 'home', price: 600,  desc: '整個家變成森林小屋！LULU、雪狐、河狸、倉鼠都覺得像回到大自然' },
   { id: 'theme_ocean',  name: '海底世界壁紙', emoji: '🐚', category: 'home', price: 800,  desc: '整個家潛進海底！水獺、海豹、企鵝樂翻天，泡泡咕嚕咕嚕' },
   { id: 'theme_space',  name: '太空艙壁紙',   emoji: '🚀', category: 'home', price: 1000, desc: '整個家飛上太空！小星、小月、小冥、小Q的星際基地' },
+  { id: 'theme_winter', name: '雪國小屋壁紙', emoji: '❄️', category: 'home', price: 900,  desc: '整個家飄起雪來！小焰、企鵝、海豹都覺得像回到北極圈' },
   // ── 稀有（Boss 獎勵，不可購買） ──
   { id: 'golden_finger',  name: '金手指',  emoji: '🤞', category: 'rare', price: 0, desc: '湊10特訓三連勝！神速心算達人的象徵', boss: true },
   { id: 'double_v',       name: '雙指勝利', emoji: '✌️', category: 'rare', price: 0, desc: '湊20特訓三連勝！進位心算高手的象徵',  boss: true },

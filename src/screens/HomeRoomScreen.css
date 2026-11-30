@@ -737,6 +737,29 @@
 .theme-space .room-window-sill { background: linear-gradient(180deg, #9aa3c4 0%, #6d7799 100%); }
 .theme-space .room-pet-name, .theme-space .room-deco-label { background: rgba(255, 255, 255, 0.85); }
 
+/* ❄️ 雪國小屋（第十季《狐火的心願》）*/
+.theme-winter .room-wall {
+  background:
+    radial-gradient(2px 2px at 14% 30%, #fff 55%, transparent 58%),
+    radial-gradient(1.6px 1.6px at 40% 62%, #fff 55%, transparent 58%),
+    radial-gradient(1.8px 1.8px at 64% 20%, #fff 55%, transparent 58%),
+    radial-gradient(1.4px 1.4px at 86% 50%, #fff 55%, transparent 58%),
+    linear-gradient(180deg, #eaf6ff 0%, #cfe9fb 100%);
+  border-bottom-color: #8fc2e8;
+}
+.theme-winter .room-floor-wrap {
+  background: linear-gradient(180deg, #f3f9ff 0%, #e4f1fc 35%, #d6ebfa 100%);
+}
+.theme-winter .room-floor-grid {
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 39px,
+      rgba(90, 150, 200, 0.12) 39px, rgba(90, 150, 200, 0.12) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px,
+      rgba(90, 150, 200, 0.08) 39px, rgba(90, 150, 200, 0.08) 40px);
+}
+.theme-winter .room-window,
+.theme-winter .room-window-sill { border-color: #7fb8e0; }
+
 /* ══ 第4彈：拍照模式 ══════════════════════════════════════════ */
 .room-photo-btn {
   position: absolute;

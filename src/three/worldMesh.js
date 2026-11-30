@@ -11,6 +11,8 @@ const THEMES = {
   forest: { wall: '#4E6B4A', wall2: '#3E5A3C', floor: '#8A6A44', ground: '#5C8A4A' },
   ocean:  { wall: '#3A6B8A', wall2: '#2E587A', floor: '#C9B79C', ground: '#4A8AA0' },
   space:  { wall: '#2A2440', wall2: '#1E1A32', floor: '#3A3358', ground: '#2E2A48' },
+  // 第十季《狐火的心願》安安的新主題：雪地小屋，冰藍白色調
+  winter: { wall: '#E8F4FF', wall2: '#D5E8F7', floor: '#F0F5FA', ground: '#DCE9F2' },
   null:   { wall: '#F3DFC6', wall2: '#E6CEB0', floor: '#C08A52', ground: '#7CB85C' },
 }
 
