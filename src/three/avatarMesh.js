@@ -8,7 +8,8 @@
 //   build      體型胖瘦倍率（0.85~1.15，只影響軀幹／四肢粗細，不影響身高）
 //   hairStyle  'long' | 'short' | 'ponytail' | 'twintails'
 //   hairColor  髮色（hex）
-//   outfitColor 衣服顏色（hex）
+//   outfitColor 上衣顏色（hex）
+//   skirtColor 裙子顏色（hex，跟上衣分開一件事——參考皮克敏webapp的Mii，上衣/裙子本來就不同色）
 //   shoeColor  鞋子顏色（hex）
 //
 // ⚠️ 預設長髮：使用者偏好安安的造型一律是長髮（見 [[user_anan]] 記憶），
@@ -25,6 +26,7 @@ export const DEFAULT_AVATAR = {
   hairColor: '#3B2A1E',
   eyeStyle: 'round',
   outfitColor: '#FF8FA3',
+  skirtColor: '#7B6FCB',
   shoeColor: '#5A4632',
   accessories: { head: null, face: null, neck: null },
 }
@@ -110,6 +112,7 @@ export function buildAvatar(config = {}) {
   const mSkin = toon(c.skin)
   const mHair = toon(c.hairColor)
   const mOutfit = toon(c.outfitColor)
+  const mSkirt = toon(c.skirtColor)
   const mShoe = toon(c.shoeColor)
 
   const shadow = new THREE.Mesh(
@@ -149,9 +152,11 @@ export function buildAvatar(config = {}) {
   parts.torso = torso
   // 裙擺：原本用一顆寬寬的球貼在軀幹中段，等於軀幹外面多凸一圈，看起來像游泳圈——
   // 改用圓錐，錐尖藏在軀幹裡面（半徑小於軀幹，不會外露），往下慢慢放寬到裙擺，
-  // 是真正「從軀幹長出來」的裙子輪廓，不是另外貼一圈凸起的球
+  // 是真正「從軀幹長出來」的裙子輪廓，不是另外貼一圈凸起的球。
+  // 顏色也跟上衣分開（裙子色 skirtColor），參考皮克敏 Mii 上衣/裙子本來就是不同色塊，
+  // 不是整套同一個顏色穿到底，上下兩色才看得出「穿搭」的層次
   const skirt = put(body, new THREE.ConeGeometry(torsoR * 1.3, torsoLen * 0.75, 14),
-    mOutfit, 0, torsoY - torsoLen * 0.37, 0)
+    mSkirt, 0, torsoY - torsoLen * 0.37, 0)
   outline(skirt, 1.08)
 
   // 領口滾邊＋胸前蝴蝶結：用衣服色自動算出的搭配色，衣服才不會是單一色塊——
@@ -245,6 +250,10 @@ export function buildAvatar(config = {}) {
   for (const sx of [-1, 1]) {
     put(head, ball(headR * 0.15, 8), blushMat, sx * headR * 0.52, -headR * 0.16, headR * 0.84, [1.3, 0.8, 0.5])
   }
+  // 鼻子：一個很小的膚色凸點，眼睛跟嘴巴中間——參考皮克敏 Mii 的臉，鼻子雖然小但有一點立體感，
+  // 完全沒鼻子的臉會太平太卡通，加這一點點就比較像「真的有一張臉」
+  const nose = put(head, ball(headR * 0.075, 8), toon(shade(c.skin, -0.08)), 0, -headR * 0.22, headR * 1.02)
+  outline(nose, 1.12)
   // 嘴巴：半圈圓環取下半弧當微笑，比什麼都沒畫的「面具臉」生動很多
   const mouth = put(head, new THREE.TorusGeometry(headR * 0.14, headR * 0.035, 6, 10, Math.PI * 0.7),
     toon(shade(c.skin, -0.35)), 0, -headR * 0.42, headR * 0.95, null, [0, 0, Math.PI * 1.15])
@@ -255,15 +264,17 @@ export function buildAvatar(config = {}) {
   const mTie = toon(shade(c.outfitColor, 0.2)) // 髮束固定用搭配色的小橡皮筋/飾結，跟衣服滾邊同一色系才不會各自為政
   if (hairStyle === 'long' || hairStyle === 'ponytail' || hairStyle === 'half') {
     // 長髮／馬尾都先有一片貼背的長髮簾，差別在馬尾另外多一截束起來的尾巴
-    // （這片才是真正穿過裙子的兇手：原本縮放只壓寬度/深度，長度完全沒收，
-    // 垂下來比馬尾尾巴本身還長很多——這裡把長度也一起壓短）
-    const back = put(head, capsule(headR * 0.5, headR * 0.7), mHair,
-      0, -headR * 0.38, -headR * 0.55, [0.85, 0.55, 0.48])
+    // （上次為了不穿過裙子，整片用中心對稱縮小，結果髮根也跟著往下縮，
+    // 變成貼在後腦中段的一小截，看起來像短髮。這次改成只往上移中心點、
+    // 髮根留在接近頭頂的位置，髮尾一樣停在裙子上緣以上，長度感才會回來）
+    const back = put(head, capsule(headR * 0.55, headR * 0.9), mHair,
+      0, -headR * 0.15, -headR * 0.55, [0.82, 0.75, 0.5])
     outline(back, 1.08)
-    // 臉頰兩側垂下的鬢髮：長髮/馬尾才會有「髮絲圍著臉」的輪廓感，不是只有光頭+後面一片布
+    // 臉頰兩側垂下的鬢髮：加粗一點、往後貼近後腦勺那片頭髮，兩塊才會連成一個完整的髮型輪廓，
+    // 不是細細一條浮在臉旁邊的管子（參考皮克敏 Mii 的頭髮是一整塊乾淨的形狀，不是拼湊的零件）
     for (const sx of [-1, 1]) {
-      const lock = put(head, capsule(headR * 0.095, headR * 0.6, 6), mHair,
-        sx * headR * 0.8, -headR * 0.38, headR * 0.5, null, [0, 0, sx * 0.1])
+      const lock = put(head, capsule(headR * 0.13, headR * 0.6, 6), mHair,
+        sx * headR * 0.76, -headR * 0.36, headR * 0.42, null, [0, 0, sx * 0.1])
       outline(lock, 1.1)
     }
   }

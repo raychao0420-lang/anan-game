@@ -36,6 +36,7 @@ const EYE_STYLES = [
 const SKIN_SWATCHES = ['#FFEFDB', '#FFD9B5', '#F0B585', '#C98A5C', '#8D5A3C']
 const HAIR_SWATCHES = ['#1A1410', '#3B2A1E', '#6B4226', '#A85C2E', '#D4A94C', '#B23A48']
 const OUTFIT_SWATCHES = ['#FF8FA3', '#6BC4D8', '#8FD17A', '#FFCB5C', '#B98FE0', '#FF9E57']
+const SKIRT_SWATCHES = ['#7B6FCB', '#2E2E3A', '#4A7CB0', '#E0566B', '#3A9B7A', '#FFD36E']
 const SHOE_SWATCHES = ['#5A4632', '#2E2E2E', '#C94B4B', '#4A7CB0', '#FFFFFF']
 
 function Slider({ label, value, min, max, step, onChange }) {
@@ -183,8 +184,13 @@ export default function AvatarCreatorScreen({ onNavigate }) {
         </div>
 
         <div className="avc-section">
-          <div className="avc-section-label">衣服顏色</div>
+          <div className="avc-section-label">上衣顏色</div>
           <Swatches colors={OUTFIT_SWATCHES} value={draft.outfitColor} onChange={(v) => patch({ outfitColor: v })} />
+        </div>
+
+        <div className="avc-section">
+          <div className="avc-section-label">裙子顏色</div>
+          <Swatches colors={SKIRT_SWATCHES} value={draft.skirtColor} onChange={(v) => patch({ skirtColor: v })} />
         </div>
 
         <div className="avc-section">
