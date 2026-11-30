@@ -175,19 +175,24 @@ export function buildAvatar(config = {}) {
   }
   put(body, ball(torsoR * 0.1, 6), toon(shade(c.outfitColor, -0.4)), 0, bowY, bowZ)
 
-  // ── 手臂：兩條短短胖胖的膠囊，自然垂在身體兩側，微微外張避免穿模 ──
+  // ── 手臂：原本用膠囊（粗細整條一樣），看起來跟樂高一樣是一根圓柱——
+  // 改用上粗下細的圓錐柱（肩膀粗、手腕細，真正手臂的錐度），肩膀再補一顆圓球
+  // 蓋住圓柱頂端那個平面切口，跟軀幹銜接才圓滑，不會露出一截硬邦邦的管子 ──
   const armR = s * 0.065 * build
   const armLen = s * 0.22
   const shoulderY = torsoY + torsoLen * 0.46
   for (const sx of [-1, 1]) {
-    const arm = put(body, capsule(armR, armLen * 0.68), mSkin,
+    const armTopR = armR * 1.2, armBotR = armR * 0.68
+    const arm = put(body, new THREE.CylinderGeometry(armTopR, armBotR, armLen * 0.68, 12, 1), mSkin,
       sx * (torsoR + armR * 0.9), shoulderY - armLen * 0.42, 0, null, [0, 0, sx * 0.16])
     outline(arm, 1.1)
+    put(body, ball(armTopR * 0.9, 10), mSkin, sx * (torsoR + armR * 0.85), shoulderY - armLen * 0.08, 0)
     // 手：小圓球貼在手臂末端，手腕加一圈淺色袖口
     const handX = sx * (torsoR + armR * 0.9 + Math.sin(sx * 0.16) * armLen * 0.36)
     const handY = shoulderY - armLen * 0.78
     put(body, ball(armR * 1.25, 8), mSkin, handX, handY, 0)
-    const cuff = put(body, new THREE.TorusGeometry(armR * 1.15, armR * 0.4, 6, 12), mTrim,
+    // 袖口半徑配合手臂新的錐度收窄（原本是配粗細一樣的膠囊，手腕變細後袖口會太鬆像手鐲）
+    const cuff = put(body, new THREE.TorusGeometry(armBotR * 1.1, armR * 0.35, 6, 12), mTrim,
       handX, handY + armR * 1.3, 0, null, [Math.PI / 2, 0, 0])
     outline(cuff, 1.12)
   }
