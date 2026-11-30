@@ -53,6 +53,7 @@ export const useGameStore = create(
       avatarConfig: {
         skin: '#F4C9A0', height: 1, build: 1,
         hairStyle: 'long', hairColor: '#3B2A1E',
+        eyeStyle: 'round',
         outfitColor: '#FF8FA3', shoeColor: '#5A4632',
         // 已購買的「安安穿搭」商店道具 id（shop.js category:'anan'），依 slot 分三個獨立槽位，
         // 可以同時戴（帽子+眼鏡+圍巾），同一個槽位只能有一件
@@ -988,13 +989,17 @@ export const useGameStore = create(
           state.avatarConfig = {
             skin: '#F4C9A0', height: 1, build: 1,
             hairStyle: 'long', hairColor: '#3B2A1E',
+            eyeStyle: 'round',
             outfitColor: '#FF8FA3', shoeColor: '#5A4632',
             accessories: { head: null, face: null, neck: null },
           }
-        } else if (!state.avatarConfig.accessories) {
-          // 舊版是單一 accessory 欄位（剛上線沒幾天，沒有真的存檔需要搬，直接換新形狀）
-          delete state.avatarConfig.accessory
-          state.avatarConfig.accessories = { head: null, face: null, neck: null }
+        } else {
+          if (!state.avatarConfig.accessories) {
+            // 舊版是單一 accessory 欄位（剛上線沒幾天，沒有真的存檔需要搬，直接換新形狀）
+            delete state.avatarConfig.accessory
+            state.avatarConfig.accessories = { head: null, face: null, neck: null }
+          }
+          if (!state.avatarConfig.eyeStyle) state.avatarConfig.eyeStyle = 'round'
         }
         if (state.examBossCleared === undefined) state.examBossCleared = false
         if (!state.subjectPerfects) {

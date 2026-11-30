@@ -23,6 +23,7 @@ export const DEFAULT_AVATAR = {
   build: 1,
   hairStyle: 'long',
   hairColor: '#3B2A1E',
+  eyeStyle: 'round',
   outfitColor: '#FF8FA3',
   shoeColor: '#5A4632',
   accessories: { head: null, face: null, neck: null },
@@ -197,11 +198,31 @@ export function buildAvatar(config = {}) {
 
   // 眼睛：故意放很大（headR*0.22，比寵物的 0.17~0.20 還大一點），這是可愛感最主要的來源，
   // 兩個高光點（主高光+小反光）比單一高光更有「亮晶晶」的感覺
+  // 眼睛形式：round(預設圓眼) / sparkle(閃亮大眼多反光) / sleepy(彎彎笑眼) / cat(貓系上揚眼)
+  const eyeStyle = c.eyeStyle || 'round'
   const eyeR = headR * 0.22
+  const mPupil = toon('#2A1E14')
   for (const sx of [-1, 1]) {
-    const e = put(head, ball(eyeR, 12), toon('#2A1E14'), sx * headR * 0.38, -headR * 0.02, headR * 0.90)
-    put(e, ball(eyeR * 0.4, 8), EYE_HILIGHT, eyeR * 0.32, eyeR * 0.36, eyeR * 0.68)
-    put(e, ball(eyeR * 0.18, 6), EYE_HILIGHT, -eyeR * 0.3, -eyeR * 0.2, eyeR * 0.68)
+    if (eyeStyle === 'sleepy') {
+      // 瞇眼笑：不畫眼球，用一道上彎的粗弧線代表閉起來的笑眼
+      const e = put(head, new THREE.TorusGeometry(eyeR * 0.78, eyeR * 0.17, 6, 10, Math.PI * 0.85),
+        mPupil, sx * headR * 0.38, headR * 0.02, headR * 0.92, null, [0, 0, Math.PI * 0.08])
+      outline(e, 1.15)
+    } else if (eyeStyle === 'cat') {
+      // 貓系眼：扁長杏仁形，外眼角往上翹，瞳孔直立一條縫
+      const e = put(head, ball(eyeR, 12), mPupil,
+        sx * headR * 0.38, -headR * 0.02, headR * 0.90, [1.28, 0.6, 0.55], [0, 0, sx * 0.32])
+      put(e, ball(eyeR * 0.3, 8), EYE_HILIGHT, eyeR * 0.15, eyeR * 0.35, eyeR * 0.8)
+    } else {
+      // round／sparkle 共用圓眼球，sparkle 再多補兩顆小反光點拼出「亮晶晶」感
+      const e = put(head, ball(eyeR, 12), mPupil, sx * headR * 0.38, -headR * 0.02, headR * 0.90)
+      put(e, ball(eyeR * 0.4, 8), EYE_HILIGHT, eyeR * 0.32, eyeR * 0.36, eyeR * 0.68)
+      put(e, ball(eyeR * 0.18, 6), EYE_HILIGHT, -eyeR * 0.3, -eyeR * 0.2, eyeR * 0.68)
+      if (eyeStyle === 'sparkle') {
+        put(e, ball(eyeR * 0.15, 6), EYE_HILIGHT, eyeR * 0.08, -eyeR * 0.5, eyeR * 0.72)
+        put(e, ball(eyeR * 0.24, 6), EYE_HILIGHT, -eyeR * 0.05, eyeR * 0.58, eyeR * 0.6)
+      }
+    }
     // 眉毛：細長膠囊橫放在眼睛上方，有眉毛表情才會活起來，不是面具臉
     put(head, capsule(headR * 0.04, headR * 0.3, 6), mHair,
       sx * headR * 0.38, headR * 0.22, headR * 0.93, null, [0, 0, Math.PI / 2 + sx * 0.18])
@@ -218,7 +239,7 @@ export function buildAvatar(config = {}) {
   // ── 頭髮款式：預設長髮，其餘款式可自訂 ──
   const hairStyle = c.hairStyle || 'long'
   const mTie = toon(shade(c.outfitColor, 0.2)) // 髮束固定用搭配色的小橡皮筋/飾結，跟衣服滾邊同一色系才不會各自為政
-  if (hairStyle === 'long' || hairStyle === 'ponytail') {
+  if (hairStyle === 'long' || hairStyle === 'ponytail' || hairStyle === 'half') {
     // 長髮／馬尾都先有一片貼背的長髮簾，差別在馬尾另外多一截束起來的尾巴
     const back = put(head, capsule(headR * 0.62, headR * 1.7), mHair,
       0, -headR * 0.75, -headR * 0.55, [0.78, 1, 0.55])
@@ -248,6 +269,34 @@ export function buildAvatar(config = {}) {
       outline(tail, 1.1)
       put(head, ball(headR * 0.17, 8), mTie, sx * headR * 0.9, -headR * 0.02, 0.02, [1, 0.6, 1])
     }
+  }
+  if (hairStyle === 'half') {
+    // 公主頭：長髮打底（上面那個 if 已經加了），頭頂再夾起一截翹在後腦，用髮束固定
+    const halfTail = put(head, capsule(headR * 0.13, headR * 0.5, 6), mHair,
+      0, headR * 0.5, -headR * 0.6, [1, 1, 1], [0.32, 0, 0])
+    outline(halfTail, 1.1)
+    put(head, ball(headR * 0.15, 8), mTie, 0, headR * 0.73, -headR * 0.42, [1, 0.6, 1])
+  }
+  if (hairStyle === 'bun') {
+    // 丸子頭：頭頂一顆圓滾滾的髮包，底部一圈髮束固定
+    const bun = put(head, ball(headR * 0.4, 10), mHair, 0, headR * 0.98, -headR * 0.12, [1, 0.88, 1])
+    outline(bun, 1.08)
+    const tie = put(head, new THREE.TorusGeometry(headR * 0.3, headR * 0.075, 6, 12), mTie,
+      0, headR * 0.7, -headR * 0.08, null, [Math.PI / 2, 0, 0])
+    outline(tie, 1.1)
+  }
+  if (hairStyle === 'braid') {
+    // 麻花辮：一截垂在背後的粗辮子，中間幾道深色細環暗示編織紋路，尾端一顆髮束結
+    const braid = put(head, capsule(headR * 0.17, headR * 1.5), mHair, 0, -headR * 0.55, -headR * 0.75, null, [0.12, 0, 0])
+    outline(braid, 1.1)
+    const mWeave = toon(shade(c.hairColor, -0.18))
+    for (let i = 0; i < 3; i++) {
+      const ry = -headR * (0.15 + i * 0.42)
+      const weave = put(head, new THREE.TorusGeometry(headR * 0.19, headR * 0.045, 6, 10), mWeave,
+        0, ry, -headR * 0.73 - i * 0.015, null, [Math.PI / 2, 0, 0])
+      outline(weave, 1.1)
+    }
+    put(head, ball(headR * 0.14, 8), mTie, 0, -headR * 1.25, -headR * 0.68, [1, 0.6, 1])
   }
 
   // ── 商店買的「安安穿搭」配件（shop.js category:'anan'，id 要對得上）──

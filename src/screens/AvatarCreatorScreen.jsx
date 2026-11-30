@@ -20,7 +20,17 @@ const HAIR_STYLES = [
   { id: 'long', label: '長髮', emoji: '👧' },
   { id: 'ponytail', label: '馬尾', emoji: '🎀' },
   { id: 'twintails', label: '雙馬尾', emoji: '🎎' },
+  { id: 'half', label: '公主頭', emoji: '👸' },
+  { id: 'bun', label: '丸子頭', emoji: '🍡' },
+  { id: 'braid', label: '麻花辮', emoji: '🧵' },
   { id: 'short', label: '短髮', emoji: '✂️' },
+]
+
+const EYE_STYLES = [
+  { id: 'round', label: '圓眼', emoji: '👀' },
+  { id: 'sparkle', label: '亮晶晶', emoji: '✨' },
+  { id: 'sleepy', label: '彎彎笑眼', emoji: '😊' },
+  { id: 'cat', label: '貓系眼', emoji: '🐱' },
 ]
 
 const SKIN_SWATCHES = ['#FFE3C4', '#F4C9A0', '#E0A876', '#C98A5C', '#8D5A3C']
@@ -150,6 +160,18 @@ export default function AvatarCreatorScreen({ onNavigate }) {
               <button key={h.id} className={`avc-hairstyle ${draft.hairStyle === h.id ? 'active' : ''}`}
                 onClick={() => patch({ hairStyle: h.id })}>
                 <span className="avc-hairstyle-emoji">{h.emoji}</span>{h.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="avc-section">
+          <div className="avc-section-label">眼睛</div>
+          <div className="avc-hairstyles">
+            {EYE_STYLES.map((e) => (
+              <button key={e.id} className={`avc-hairstyle ${(draft.eyeStyle || 'round') === e.id ? 'active' : ''}`}
+                onClick={() => patch({ eyeStyle: e.id })}>
+                <span className="avc-hairstyle-emoji">{e.emoji}</span>{e.label}
               </button>
             ))}
           </div>
