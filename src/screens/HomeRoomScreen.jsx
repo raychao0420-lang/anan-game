@@ -612,7 +612,8 @@ export default function HomeRoomScreen({ onNavigate }) {
   const { pets, petEquipment, equippedHomeItems, homeDecoPositions, moveHomeDeco, toggleHomeItem, petMoods, updatePetMood, garden, plantSeed, collectPlant, addCoins,
           seedlings, fertilizer, waterPlant, waterAll, useFertilizer, addSeedling, updateDailyProgress,
           solveMagicPlant, recordBloom, registerWaterDay, gardenKeeper, setGardenKeeper, keeperTend, gardenDex, addFlower, petHabitat,
-          flowers, flowerDecos, placeFlower, takeFlowerBack, petNests, setPetNest, avatarConfig } = useGameStore()
+          flowers, flowerDecos, placeFlower, takeFlowerBack, petNests, setPetNest, avatarConfig,
+          ownedItems } = useGameStore()
   const containerRef = useRef(null)
 
   // 溫暖的家（室內）／ 秘密庭園（戶外）雙場景：一次只渲染一個，另一個完全卸載（省掉一半的寵物 SVG 與無限動畫）
@@ -978,6 +979,10 @@ export default function HomeRoomScreen({ onNavigate }) {
 
   // 主題壁紙不當家具擺、改成整室換裝
   const activeTheme = equippedHomeItems.map((id) => THEME_IDS[id]).find(Boolean) ?? null
+  // 買過的主題壁紙＝場景分頁多一個「地方」；還沒買的只顯示一顆「解鎖新地方」入口，不逐一列出
+  const allThemeItems = SHOP_ITEMS.filter((i) => Object.prototype.hasOwnProperty.call(THEME_IDS, i.id))
+  const ownedThemeItems = allThemeItems.filter((i) => ownedItems.includes(i.id))
+  const lockedThemeItems = allThemeItems.filter((i) => !ownedItems.includes(i.id))
 
   const getDecoPos = (item, idx) => {
     if (homeDecoPositions[item.id]) return homeDecoPositions[item.id]
@@ -1411,6 +1416,30 @@ export default function HomeRoomScreen({ onNavigate }) {
                 {label}
               </motion.button>
             ))}
+            {/* 買來的主題壁紙也當成一個「地方」放進分頁，不用特地去背包切換——
+                買越多款，這排分頁就越長，視覺上就是「小島長大了」 */}
+            {ownedThemeItems.map((item) => {
+              const isActive = scene === 'indoor' && activeTheme === THEME_IDS[item.id]
+              return (
+                <motion.button key={item.id} className={`room-scene-tab${isActive ? ' active' : ''}`}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={(e) => {
+                    e.stopPropagation(); sfx.click()
+                    if (scene !== 'indoor') setScene('indoor')
+                    if (!isActive) toggleHomeItem(item.id)
+                    setTool(null)
+                  }}>
+                  {item.emoji} {item.name.replace(/壁紙$/, '')}
+                </motion.button>
+              )
+            })}
+            {lockedThemeItems.length > 0 && (
+              <motion.button className="room-scene-tab room-scene-tab-locked"
+                whileTap={{ scale: 0.9 }}
+                onClick={(e) => { e.stopPropagation(); sfx.click(); onNavigate('shop') }}>
+                🔒 解鎖新地方
+              </motion.button>
+            )}
           </div>
         )}
 
