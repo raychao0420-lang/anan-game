@@ -33,7 +33,7 @@ const EYE_STYLES = [
   { id: 'cat', label: '貓系眼', emoji: '🐱' },
 ]
 
-const SKIN_SWATCHES = ['#FFE3C4', '#F4C9A0', '#E0A876', '#C98A5C', '#8D5A3C']
+const SKIN_SWATCHES = ['#FFEFDB', '#FFD9B5', '#F0B585', '#C98A5C', '#8D5A3C']
 const HAIR_SWATCHES = ['#1A1410', '#3B2A1E', '#6B4226', '#A85C2E', '#D4A94C', '#B23A48']
 const OUTFIT_SWATCHES = ['#FF8FA3', '#6BC4D8', '#8FD17A', '#FFCB5C', '#B98FE0', '#FF9E57']
 const SHOE_SWATCHES = ['#5A4632', '#2E2E2E', '#C94B4B', '#4A7CB0', '#FFFFFF']

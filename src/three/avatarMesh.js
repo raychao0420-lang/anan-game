@@ -18,7 +18,7 @@ import * as THREE from 'three'
 const BASE = 0.62   // 跟 petMesh.js 的 BASE 對齊，同一個房間裡身高比例才合理
 
 export const DEFAULT_AVATAR = {
-  skin: '#F4C9A0',
+  skin: '#FFD9B5',
   height: 1,
   build: 1,
   hairStyle: 'long',
@@ -31,7 +31,9 @@ export const DEFAULT_AVATAR = {
 
 // ── 跟 petMesh.js 相同手法的小工具（各自獨立一份，避免把 avatar 耦合進寵物的 EVO 系統）──
 const GRADIENT = (() => {
-  const tex = new THREE.DataTexture(new Uint8Array([80, 170, 255]), 3, 1, THREE.RedFormat)
+  // 暗部調亮一點（80→120）：原本跟寵物共用的暗部數值在安安臉上顯得暗沉悶悶的，
+  // 這裡是獨立一份貼圖，調亮不會影響寵物
+  const tex = new THREE.DataTexture(new Uint8Array([120, 185, 255]), 3, 1, THREE.RedFormat)
   tex.minFilter = tex.magFilter = THREE.NearestFilter
   tex.needsUpdate = true
   return tex

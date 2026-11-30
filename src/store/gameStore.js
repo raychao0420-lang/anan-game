@@ -51,7 +51,7 @@ export const useGameStore = create(
       activePet: 'lulu',
       // 安安的 3D 化身造型（捏臉／捏身材的結果），見 avatarMesh.js 的 DEFAULT_AVATAR
       avatarConfig: {
-        skin: '#F4C9A0', height: 1, build: 1,
+        skin: '#FFD9B5', height: 1, build: 1,
         hairStyle: 'long', hairColor: '#3B2A1E',
         eyeStyle: 'round',
         outfitColor: '#FF8FA3', shoeColor: '#5A4632',
@@ -987,7 +987,7 @@ export const useGameStore = create(
         })
         if (!state.avatarConfig) {
           state.avatarConfig = {
-            skin: '#F4C9A0', height: 1, build: 1,
+            skin: '#FFD9B5', height: 1, build: 1,
             hairStyle: 'long', hairColor: '#3B2A1E',
             eyeStyle: 'round',
             outfitColor: '#FF8FA3', shoeColor: '#5A4632',
@@ -1000,6 +1000,8 @@ export const useGameStore = create(
             state.avatarConfig.accessories = { head: null, face: null, neck: null }
           }
           if (!state.avatarConfig.eyeStyle) state.avatarConfig.eyeStyle = 'round'
+          // 舊版預設膚色偏暗沉，使用者還沒自己選過的（還停在舊預設值）順便升級成新的亮膚色
+          if (state.avatarConfig.skin === '#F4C9A0') state.avatarConfig.skin = '#FFD9B5'
         }
         if (state.examBossCleared === undefined) state.examBossCleared = false
         if (!state.subjectPerfects) {
