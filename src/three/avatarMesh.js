@@ -74,13 +74,17 @@ function put(parent, geo, material, x, y, z, scale, rot) {
   return m
 }
 
-const OUTLINE_W = 0.017
+// OUTLINE_W 是「固定世界單位」的黑邊厚度，對手腳這種細長的小零件來說，半徑 r 很小，
+// 1+OUTLINE_W/r 這個比例會爆大——黑邊佔掉整條手臂/小腿一大截，看起來膚色就會偏暗偏黑。
+// 跟寵物用的粗短肢體不一樣，安安是細手細腳，這裡數值調小一點，並加一個上限封頂，
+// 避免鼻子這種極小的零件（半徑更小）黑邊比例失控整顆變黑球
+const OUTLINE_W = 0.009
 function outline(mesh, thickness = 1.07) {
   const o = new THREE.Mesh(mesh.geometry, OUTLINE_MAT)
   const geo = mesh.geometry
   if (!geo.boundingSphere) geo.computeBoundingSphere()
   const r = geo.boundingSphere.radius * Math.max(mesh.scale.x, mesh.scale.y, mesh.scale.z)
-  o.scale.setScalar(Math.max(thickness, 1 + OUTLINE_W / Math.max(r, 0.02)))
+  o.scale.setScalar(Math.min(1.3, Math.max(thickness, 1 + OUTLINE_W / Math.max(r, 0.02))))
   o.position.copy(mesh.position)
   o.rotation.copy(mesh.rotation)
   o.scale.multiply(mesh.scale)
