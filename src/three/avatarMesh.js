@@ -190,11 +190,15 @@ export function buildAvatar(config = {}) {
 
   const skin = put(head, ball(headR, 16), mSkin, 0, 0, 0)
   outline(skin, 1.06)
-  // 頭皮（頭髮）：整顆稍微放大的球蓋在外面，臉的部分再貼膚色回去
-  const scalp = put(head, ball(headR * 1.03, 16), mHair, 0, headR * 0.02, 0)
+  // 頭皮（頭髮）：比頭骨大一圈的球當頭髮的「厚度」（之前只大 3%，髮際線貼太緊看起來像貼紙，
+  // 改大到 8% 才有頭髮蓋在頭骨外面一層的蓬鬆感，使用者有抓到這個問題）
+  const scalpR = headR * 1.08
+  const scalp = put(head, ball(scalpR, 16), mHair, 0, headR * 0.02, 0)
   outline(scalp, 1.06)
-  // 臉：貼在正前方的膚色橢圓（蓋掉頭皮球前方那一塊），露出五官的位置
-  patch(head, headR * 1.03, mSkin, FRONT, 1.55, 1.62, 1.55)
+  // 臉：貼在正前方的膚色大橢圓，寬度蓋到耳朵、長度蓋到下巴——
+  // 之前範圍太小（只到臉頰中段、下巴以下還是頭髮色），側面或低頭角度會看到頭髮色從下巴/臉頰邊緣漏出來，
+  // 這就是「頭型怪怪的」的真正原因，不是厚度本身，是貼片範圍沒蓋滿整張臉
+  patch(head, scalpR, mSkin, FRONT, 2.3, 2.1, 2.05)
 
   // 眼睛：故意放很大（headR*0.22，比寵物的 0.17~0.20 還大一點），這是可愛感最主要的來源，
   // 兩個高光點（主高光+小反光）比單一高光更有「亮晶晶」的感覺
@@ -206,16 +210,16 @@ export function buildAvatar(config = {}) {
     if (eyeStyle === 'sleepy') {
       // 瞇眼笑：不畫眼球，用一道上彎的粗弧線代表閉起來的笑眼
       const e = put(head, new THREE.TorusGeometry(eyeR * 0.78, eyeR * 0.17, 6, 10, Math.PI * 0.85),
-        mPupil, sx * headR * 0.38, headR * 0.02, headR * 0.92, null, [0, 0, Math.PI * 0.08])
+        mPupil, sx * headR * 0.38, headR * 0.02, headR * 0.96, null, [0, 0, Math.PI * 0.08])
       outline(e, 1.15)
     } else if (eyeStyle === 'cat') {
       // 貓系眼：扁長杏仁形，外眼角往上翹，瞳孔直立一條縫
       const e = put(head, ball(eyeR, 12), mPupil,
-        sx * headR * 0.38, -headR * 0.02, headR * 0.90, [1.28, 0.6, 0.55], [0, 0, sx * 0.32])
+        sx * headR * 0.38, -headR * 0.02, headR * 0.95, [1.28, 0.6, 0.55], [0, 0, sx * 0.32])
       put(e, ball(eyeR * 0.3, 8), EYE_HILIGHT, eyeR * 0.15, eyeR * 0.35, eyeR * 0.8)
     } else {
       // round／sparkle 共用圓眼球，sparkle 再多補兩顆小反光點拼出「亮晶晶」感
-      const e = put(head, ball(eyeR, 12), mPupil, sx * headR * 0.38, -headR * 0.02, headR * 0.90)
+      const e = put(head, ball(eyeR, 12), mPupil, sx * headR * 0.38, -headR * 0.02, headR * 0.95)
       put(e, ball(eyeR * 0.4, 8), EYE_HILIGHT, eyeR * 0.32, eyeR * 0.36, eyeR * 0.68)
       put(e, ball(eyeR * 0.18, 6), EYE_HILIGHT, -eyeR * 0.3, -eyeR * 0.2, eyeR * 0.68)
       if (eyeStyle === 'sparkle') {
@@ -225,15 +229,15 @@ export function buildAvatar(config = {}) {
     }
     // 眉毛：細長膠囊橫放在眼睛上方，有眉毛表情才會活起來，不是面具臉
     put(head, capsule(headR * 0.04, headR * 0.3, 6), mHair,
-      sx * headR * 0.38, headR * 0.22, headR * 0.93, null, [0, 0, Math.PI / 2 + sx * 0.18])
+      sx * headR * 0.38, headR * 0.22, headR * 0.97, null, [0, 0, Math.PI / 2 + sx * 0.18])
   }
   // 腮紅：加大、加深一點，才會在縮圖大小也看得出來
   for (const sx of [-1, 1]) {
-    put(head, ball(headR * 0.15, 8), blushMat, sx * headR * 0.52, -headR * 0.16, headR * 0.80, [1.3, 0.8, 0.5])
+    put(head, ball(headR * 0.15, 8), blushMat, sx * headR * 0.52, -headR * 0.16, headR * 0.84, [1.3, 0.8, 0.5])
   }
   // 嘴巴：半圈圓環取下半弧當微笑，比什麼都沒畫的「面具臉」生動很多
   const mouth = put(head, new THREE.TorusGeometry(headR * 0.14, headR * 0.035, 6, 10, Math.PI * 0.7),
-    toon(shade(c.skin, -0.35)), 0, -headR * 0.42, headR * 0.90, null, [0, 0, Math.PI * 1.15])
+    toon(shade(c.skin, -0.35)), 0, -headR * 0.42, headR * 0.95, null, [0, 0, Math.PI * 1.15])
   outline(mouth, 1.1)
 
   // ── 頭髮款式：預設長髮，其餘款式可自訂 ──
