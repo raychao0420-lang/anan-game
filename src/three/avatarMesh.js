@@ -49,6 +49,17 @@ const blushMat = shared(new THREE.MeshBasicMaterial({ color: 0xff9db0, transpare
 const ball = (r, s = 14) => new THREE.SphereGeometry(r, s, Math.max(8, s - 4))
 const capsule = (r, len, s = 10) => new THREE.CapsuleGeometry(r, len, 3, s)
 
+// 顏色加深/加亮：用來從衣服色自動算出領口／滾邊／蝴蝶結的搭配色，
+// 不用在 config 裡多開欄位——跟其他可愛風遊戲（動森、Toca）常見的「主色＋滾邊色」穿搭同一招。
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16)
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
+  const t = amt < 0 ? 0 : 255
+  const k = Math.min(1, Math.abs(amt))
+  const mix = (v) => Math.round(v + (t - v) * k)
+  return `#${((1 << 24) + (mix(r) << 16) + (mix(g) << 8) + mix(b)).toString(16).slice(1)}`
+}
+
 function put(parent, geo, material, x, y, z, scale, rot) {
   const m = new THREE.Mesh(geo, material)
   m.position.set(x, y, z)
@@ -119,8 +130,10 @@ export function buildAvatar(config = {}) {
     const leg = put(body, capsule(legR, legLen * 0.6), mSkin, sx * s * 0.095, legY, 0)
     outline(leg, 1.08)
     parts.legs.push(leg)
-    // 鞋子：腳掌貼地的小橢圓
+    // 鞋子：腳掌貼地的小橢圓＋一條深色鞋帶橫條，看起來才像「一雙鞋」不是一個色塊
     put(body, ball(legR * 1.3, 10), mShoe, sx * s * 0.095, s * 0.035, s * 0.04, [1.2, 0.68, 1.4])
+    put(body, new THREE.BoxGeometry(legR * 2, legR * 0.32, legR * 0.7), toon(shade(c.shoeColor, -0.3)),
+      sx * s * 0.095, s * 0.058, s * 0.07)
   }
 
   // ── 軀幹（裙裝一體成形：上半身膠囊＋裙擺是加大的下半段，同一塊顏色就不用拼接）──
@@ -134,6 +147,18 @@ export function buildAvatar(config = {}) {
   // 裙擺：壓扁加寬的半球貼在軀幹底部，撐出一個小裙子的輪廓
   put(body, ball(torsoR * 1.45, 12), mOutfit, 0, torsoY - torsoLen * 0.4, 0, [1, 0.55, 1])
 
+  // 領口滾邊＋胸前蝴蝶結：用衣服色自動算出的搭配色，衣服才不會是單一色塊——
+  // 這是動森／Toca 那種「主色＋滾邊」穿搭感的最低成本做法
+  const mTrim = toon(shade(c.outfitColor, 0.35))
+  put(body, ball(torsoR * 0.5, 10), mTrim, 0, torsoY + torsoLen * 0.43, torsoR * 0.7, [1, 0.38, 0.55])
+  const mBow = toon(shade(c.outfitColor, -0.25))
+  const bowY = torsoY + torsoLen * 0.08, bowZ = torsoR * 0.95
+  for (const sx of [-1, 1]) {
+    const wing = put(body, ball(torsoR * 0.22, 8), mBow, sx * torsoR * 0.17, bowY, bowZ, [1, 0.58, 0.5])
+    outline(wing, 1.1)
+  }
+  put(body, ball(torsoR * 0.1, 6), toon(shade(c.outfitColor, -0.4)), 0, bowY, bowZ)
+
   // ── 手臂：兩條短短胖胖的膠囊，自然垂在身體兩側，微微外張避免穿模 ──
   const armR = s * 0.065 * build
   const armLen = s * 0.22
@@ -142,9 +167,13 @@ export function buildAvatar(config = {}) {
     const arm = put(body, capsule(armR, armLen * 0.68), mSkin,
       sx * (torsoR + armR * 0.9), shoulderY - armLen * 0.42, 0, null, [0, 0, sx * 0.16])
     outline(arm, 1.1)
-    // 手：小圓球貼在手臂末端
-    put(body, ball(armR * 1.25, 8), mSkin, sx * (torsoR + armR * 0.9 + Math.sin(sx * 0.16) * armLen * 0.36),
-      shoulderY - armLen * 0.78, 0)
+    // 手：小圓球貼在手臂末端，手腕加一圈淺色袖口
+    const handX = sx * (torsoR + armR * 0.9 + Math.sin(sx * 0.16) * armLen * 0.36)
+    const handY = shoulderY - armLen * 0.78
+    put(body, ball(armR * 1.25, 8), mSkin, handX, handY, 0)
+    const cuff = put(body, new THREE.TorusGeometry(armR * 1.15, armR * 0.4, 6, 12), mTrim,
+      handX, handY + armR * 1.3, 0, null, [Math.PI / 2, 0, 0])
+    outline(cuff, 1.12)
   }
 
   // ── 頭：故意放到接近身體一半高的「巨頭」比例（跟寵物的 headR≈legH 同一套可愛公式），
@@ -173,19 +202,33 @@ export function buildAvatar(config = {}) {
     const e = put(head, ball(eyeR, 12), toon('#2A1E14'), sx * headR * 0.38, -headR * 0.02, headR * 0.90)
     put(e, ball(eyeR * 0.4, 8), EYE_HILIGHT, eyeR * 0.32, eyeR * 0.36, eyeR * 0.68)
     put(e, ball(eyeR * 0.18, 6), EYE_HILIGHT, -eyeR * 0.3, -eyeR * 0.2, eyeR * 0.68)
+    // 眉毛：細長膠囊橫放在眼睛上方，有眉毛表情才會活起來，不是面具臉
+    put(head, capsule(headR * 0.04, headR * 0.3, 6), mHair,
+      sx * headR * 0.38, headR * 0.22, headR * 0.93, null, [0, 0, Math.PI / 2 + sx * 0.18])
   }
   // 腮紅：加大、加深一點，才會在縮圖大小也看得出來
   for (const sx of [-1, 1]) {
     put(head, ball(headR * 0.15, 8), blushMat, sx * headR * 0.52, -headR * 0.16, headR * 0.80, [1.3, 0.8, 0.5])
   }
+  // 嘴巴：半圈圓環取下半弧當微笑，比什麼都沒畫的「面具臉」生動很多
+  const mouth = put(head, new THREE.TorusGeometry(headR * 0.14, headR * 0.035, 6, 10, Math.PI * 0.7),
+    toon(shade(c.skin, -0.35)), 0, -headR * 0.42, headR * 0.90, null, [0, 0, Math.PI * 1.15])
+  outline(mouth, 1.1)
 
   // ── 頭髮款式：預設長髮，其餘款式可自訂 ──
   const hairStyle = c.hairStyle || 'long'
+  const mTie = toon(shade(c.outfitColor, 0.2)) // 髮束固定用搭配色的小橡皮筋/飾結，跟衣服滾邊同一色系才不會各自為政
   if (hairStyle === 'long' || hairStyle === 'ponytail') {
     // 長髮／馬尾都先有一片貼背的長髮簾，差別在馬尾另外多一截束起來的尾巴
     const back = put(head, capsule(headR * 0.62, headR * 1.7), mHair,
       0, -headR * 0.75, -headR * 0.55, [0.78, 1, 0.55])
     outline(back, 1.08)
+    // 臉頰兩側垂下的鬢髮：長髮/馬尾才會有「髮絲圍著臉」的輪廓感，不是只有光頭+後面一片布
+    for (const sx of [-1, 1]) {
+      const lock = put(head, capsule(headR * 0.095, headR * 0.6, 6), mHair,
+        sx * headR * 0.8, -headR * 0.38, headR * 0.5, null, [0, 0, sx * 0.1])
+      outline(lock, 1.1)
+    }
   }
   if (hairStyle === 'short') {
     // 短髮就只有頭皮那顆球，稍微加一點鬢角感：在耳朵旁補一小塊
@@ -195,12 +238,15 @@ export function buildAvatar(config = {}) {
     const tail = put(head, capsule(headR * 0.16, headR * 1.3), mHair,
       0, -headR * 0.3, -headR * 1.05, [1, 1, 1], [0.55, 0, 0])
     outline(tail, 1.1)
+    // 綁髮的小結：尾巴冒出頭皮的那一點加顆小球，看起來才像「綁起來」而不是插在頭上的一截棍子
+    put(head, ball(headR * 0.18, 8), mTie, 0, headR * 0.1, -headR * 0.65, [1, 0.6, 1])
   }
   if (hairStyle === 'twintails') {
     for (const sx of [-1, 1]) {
       const tail = put(head, capsule(headR * 0.16, headR * 1.15), mHair,
         sx * headR * 0.95, -headR * 0.35, -headR * 0.15, [1, 1, 1], [0.28, 0, sx * 0.18])
       outline(tail, 1.1)
+      put(head, ball(headR * 0.17, 8), mTie, sx * headR * 0.9, -headR * 0.02, 0.02, [1, 0.6, 1])
     }
   }
 
