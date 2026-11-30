@@ -42,9 +42,16 @@ const GRADIENT = (() => {
 })()
 const shared = (m) => { m.userData.shared = true; return m }
 const matCache = new Map()
-const toon = (color) => {
-  const key = String(color)
-  if (!matCache.has(key)) matCache.set(key, shared(new THREE.MeshToonMaterial({ color, gradientMap: GRADIENT })))
+// emissive 給一個保底亮度：toon 材質在背光/陰影面只靠環境光，angle 不好或描邊疊起來的地方
+// 容易暗到看起來像黑的——膚色反覆被說偏暗偏黑，這裡直接用 emissive 墊一層膚色自己的亮度，
+// 不管光線角度或描邊怎麼疊，膚色都不會死黑下去（其他部位沒加，維持原本的光影層次）
+const toon = (color, emissive = 0) => {
+  const key = `${color}|${emissive}`
+  if (!matCache.has(key)) {
+    const m = new THREE.MeshToonMaterial({ color, gradientMap: GRADIENT })
+    if (emissive > 0) { m.emissive = new THREE.Color(color); m.emissiveIntensity = emissive }
+    matCache.set(key, shared(m))
+  }
   return matCache.get(key)
 }
 const OUTLINE_MAT = shared(new THREE.MeshBasicMaterial({ color: 0x2a1e14, side: THREE.BackSide }))
@@ -113,7 +120,7 @@ export function buildAvatar(config = {}) {
   const parts = { legs: [] }
   g.userData.parts = parts
 
-  const mSkin = toon(c.skin)
+  const mSkin = toon(c.skin, 0.22)
   const mHair = toon(c.hairColor)
   const mOutfit = toon(c.outfitColor)
   const mSkirt = toon(c.skirtColor)
