@@ -110,43 +110,45 @@ export function buildAvatar(config = {}) {
   g.add(body)
   parts.body = body
 
-  // ── 腿：兩條直直站著的膠囊腿，站姿比寵物簡單，不需要關節 ──
-  const legR = s * 0.075 * build
-  const legLen = s * 0.40
+  // ── 腿：兩條直直站著的膠囊腿，故意縮短（跟寵物一樣「大頭短腿」才可愛，不要畫成寫實比例的人）──
+  const legR = s * 0.09 * build
+  const legLen = s * 0.26
   const legY = legLen * 0.5 + legR
   for (const sx of [-1, 1]) {
-    const leg = put(body, capsule(legR, legLen * 0.7), mSkin, sx * s * 0.09, legY, 0)
+    const leg = put(body, capsule(legR, legLen * 0.6), mSkin, sx * s * 0.095, legY, 0)
     outline(leg, 1.08)
     parts.legs.push(leg)
     // 鞋子：腳掌貼地的小橢圓
-    put(body, ball(legR * 1.25, 10), mShoe, sx * s * 0.09, s * 0.03, s * 0.035, [1.15, 0.65, 1.35])
+    put(body, ball(legR * 1.3, 10), mShoe, sx * s * 0.095, s * 0.035, s * 0.04, [1.2, 0.68, 1.4])
   }
 
   // ── 軀幹（裙裝一體成形：上半身膠囊＋裙擺是加大的下半段，同一塊顏色就不用拼接）──
-  const torsoR = s * 0.165 * build
-  const torsoLen = s * 0.30
+  // 軀幹也跟著縮短，身高的「份量」讓給頭——大頭才是可愛的關鍵，不是腿長
+  const torsoR = s * 0.185 * build
+  const torsoLen = s * 0.24
   const torsoY = legLen + legR + torsoLen * 0.5 + torsoR * 0.3
   const torso = put(body, capsule(torsoR, torsoLen), mOutfit, 0, torsoY, 0)
   outline(torso, 1.07)
   parts.torso = torso
   // 裙擺：壓扁加寬的半球貼在軀幹底部，撐出一個小裙子的輪廓
-  put(body, ball(torsoR * 1.35, 12), mOutfit, 0, torsoY - torsoLen * 0.42, 0, [1, 0.55, 1])
+  put(body, ball(torsoR * 1.45, 12), mOutfit, 0, torsoY - torsoLen * 0.4, 0, [1, 0.55, 1])
 
-  // ── 手臂：兩條細膠囊，自然垂在身體兩側，微微外張避免穿模 ──
-  const armR = s * 0.05 * build
-  const armLen = s * 0.30
+  // ── 手臂：兩條短短胖胖的膠囊，自然垂在身體兩側，微微外張避免穿模 ──
+  const armR = s * 0.065 * build
+  const armLen = s * 0.22
   const shoulderY = torsoY + torsoLen * 0.46
   for (const sx of [-1, 1]) {
-    const arm = put(body, capsule(armR, armLen * 0.72), mSkin,
-      sx * (torsoR + armR * 0.9), shoulderY - armLen * 0.42, 0, null, [0, 0, sx * 0.14])
+    const arm = put(body, capsule(armR, armLen * 0.68), mSkin,
+      sx * (torsoR + armR * 0.9), shoulderY - armLen * 0.42, 0, null, [0, 0, sx * 0.16])
     outline(arm, 1.1)
     // 手：小圓球貼在手臂末端
-    put(body, ball(armR * 1.2, 8), mSkin, sx * (torsoR + armR * 0.9 + Math.sin(sx * 0.14) * armLen * 0.36),
-      shoulderY - armLen * 0.78, Math.cos(0.14) * 0)
+    put(body, ball(armR * 1.25, 8), mSkin, sx * (torsoR + armR * 0.9 + Math.sin(sx * 0.16) * armLen * 0.36),
+      shoulderY - armLen * 0.78, 0)
   }
 
-  // ── 頭：臉是膚色球，頭髮是外層稍大的球（整顆先當頭皮），臉用 patch 挖出一塊膚色的臉 ──
-  const headR = s * 0.195 * (0.9 + 0.1 * build)
+  // ── 頭：故意放到接近身體一半高的「巨頭」比例（跟寵物的 headR≈legH 同一套可愛公式），
+  //    臉是膚色球，頭髮是外層稍大的球（整顆先當頭皮），臉用 patch 挖出一塊膚色的臉 ──
+  const headR = s * 0.33 * (0.92 + 0.08 * build)
   const neckY = shoulderY + headR * 0.22
   const head = new THREE.Group()
   head.position.set(0, neckY + headR * 0.95, s * 0.012)
@@ -163,15 +165,17 @@ export function buildAvatar(config = {}) {
   // 臉：貼在正前方的膚色橢圓（蓋掉頭皮球前方那一塊），露出五官的位置
   patch(head, headR * 1.03, mSkin, FRONT, 1.55, 1.62, 1.55)
 
-  // 眼睛（大眼＋高光，跟寵物同一套手法）
-  const eyeR = headR * 0.14
+  // 眼睛：故意放很大（headR*0.22，比寵物的 0.17~0.20 還大一點），這是可愛感最主要的來源，
+  // 兩個高光點（主高光+小反光）比單一高光更有「亮晶晶」的感覺
+  const eyeR = headR * 0.22
   for (const sx of [-1, 1]) {
-    const e = put(head, ball(eyeR, 12), toon('#2A1E14'), sx * headR * 0.36, -headR * 0.02, headR * 0.90)
-    put(e, ball(eyeR * 0.34, 8), EYE_HILIGHT, eyeR * 0.3, eyeR * 0.32, eyeR * 0.62)
+    const e = put(head, ball(eyeR, 12), toon('#2A1E14'), sx * headR * 0.38, -headR * 0.02, headR * 0.90)
+    put(e, ball(eyeR * 0.4, 8), EYE_HILIGHT, eyeR * 0.32, eyeR * 0.36, eyeR * 0.68)
+    put(e, ball(eyeR * 0.18, 6), EYE_HILIGHT, -eyeR * 0.3, -eyeR * 0.2, eyeR * 0.68)
   }
-  // 腮紅
+  // 腮紅：加大、加深一點，才會在縮圖大小也看得出來
   for (const sx of [-1, 1]) {
-    put(head, ball(headR * 0.11, 8), blushMat, sx * headR * 0.48, -headR * 0.20, headR * 0.80, [1.3, 0.8, 0.5])
+    put(head, ball(headR * 0.15, 8), blushMat, sx * headR * 0.52, -headR * 0.16, headR * 0.80, [1.3, 0.8, 0.5])
   }
 
   // ── 頭髮款式：預設長髮，其餘款式可自訂 ──
