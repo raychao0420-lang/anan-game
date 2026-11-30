@@ -46,6 +46,7 @@ export default function App() {
   const initDailyChallenge = useGameStore(s => s.initDailyChallenge)
   const checkMoodDecay = useGameStore(s => s.checkMoodDecay)
   const claimDailyGift = useGameStore(s => s.claimDailyGift)
+  const addCoins = useGameStore(s => s.addCoins)
 
   useEffect(() => {
     const today = new Date().toISOString().slice(0, 10)
@@ -55,6 +56,17 @@ export default function App() {
     checkMoodDecay()
     claimDailyGift(today, yesterday)
   }, [initDaily, initDailyChallenge, checkMoodDecay, claimDailyGift])
+
+  // 測試用：網址後面加 ?addcoins=2000 就能直接加金幣，不用真的闖關賺——
+  // 只在第一次載入時套用一次，套用後把網址參數清掉，重新整理不會重複加
+  useEffect(() => {
+    const n = Number(new URLSearchParams(window.location.search).get('addcoins'))
+    if (n > 0) {
+      addCoins(n)
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleStartStage = (id) => {
     setActiveStage(id)
