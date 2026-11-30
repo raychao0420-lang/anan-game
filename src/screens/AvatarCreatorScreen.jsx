@@ -81,6 +81,10 @@ export default function AvatarCreatorScreen({ onNavigate }) {
     const canvas = canvasRef.current
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+    // 跟 engine.js（房間那顆渲染器）一樣要設 outputColorSpace，不設的話顏色沒有做 sRGB 校正，
+    // 畫面會整個偏暗偏濁——這才是「選的色票跟顯示差很多、暗很多」的真正原因，
+    // 跟膚色數值、陰影漸層、描邊厚度都無關，是這個獨立預覽視窗自己的渲染器漏設定
+    renderer.outputColorSpace = THREE.SRGBColorSpace
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 10)
     camera.position.set(0, 0.55, 1.9)
