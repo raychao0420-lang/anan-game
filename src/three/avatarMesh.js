@@ -266,16 +266,17 @@ export function buildAvatar(config = {}) {
     for (const sx of [-1, 1]) put(head, ball(headR * 0.22, 8), mHair, sx * headR * 0.92, -headR * 0.05, headR * 0.1, [0.7, 1.3, 0.9])
   }
   if (hairStyle === 'ponytail') {
-    const tail = put(head, capsule(headR * 0.16, headR * 1.3), mHair,
-      0, -headR * 0.3, -headR * 1.05, [1, 1, 1], [0.55, 0, 0])
+    // 長度跟角度都收短一點：原本太長，馬尾尾端會穿過裙子再冒出來，縮短＋角度收一點才會停在裙子上緣以上
+    const tail = put(head, capsule(headR * 0.16, headR * 0.85), mHair,
+      0, -headR * 0.3, -headR * 1.0, [1, 1, 1], [0.42, 0, 0])
     outline(tail, 1.1)
     // 綁髮的小結：尾巴冒出頭皮的那一點加顆小球，看起來才像「綁起來」而不是插在頭上的一截棍子
     put(head, ball(headR * 0.18, 8), mTie, 0, headR * 0.1, -headR * 0.65, [1, 0.6, 1])
   }
   if (hairStyle === 'twintails') {
     for (const sx of [-1, 1]) {
-      const tail = put(head, capsule(headR * 0.16, headR * 1.15), mHair,
-        sx * headR * 0.95, -headR * 0.35, -headR * 0.15, [1, 1, 1], [0.28, 0, sx * 0.18])
+      const tail = put(head, capsule(headR * 0.16, headR * 0.75), mHair,
+        sx * headR * 0.95, -headR * 0.3, -headR * 0.12, [1, 1, 1], [0.24, 0, sx * 0.18])
       outline(tail, 1.1)
       put(head, ball(headR * 0.17, 8), mTie, sx * headR * 0.9, -headR * 0.02, 0.02, [1, 0.6, 1])
     }
@@ -297,16 +298,17 @@ export function buildAvatar(config = {}) {
   }
   if (hairStyle === 'braid') {
     // 麻花辮：一截垂在背後的粗辮子，中間幾道深色細環暗示編織紋路，尾端一顆髮束結
-    const braid = put(head, capsule(headR * 0.17, headR * 1.5), mHair, 0, -headR * 0.55, -headR * 0.75, null, [0.12, 0, 0])
+    // （原本太長會穿過裙子，收短到 0.9 倍頭半徑，編織環跟尾端結跟著比例收近）
+    const braid = put(head, capsule(headR * 0.17, headR * 0.9), mHair, 0, -headR * 0.42, -headR * 0.7, null, [0.14, 0, 0])
     outline(braid, 1.1)
     const mWeave = toon(shade(c.hairColor, -0.18))
     for (let i = 0; i < 3; i++) {
-      const ry = -headR * (0.15 + i * 0.42)
+      const ry = -headR * (0.08 + i * 0.28)
       const weave = put(head, new THREE.TorusGeometry(headR * 0.19, headR * 0.045, 6, 10), mWeave,
-        0, ry, -headR * 0.73 - i * 0.015, null, [Math.PI / 2, 0, 0])
+        0, ry, -headR * 0.68 - i * 0.012, null, [Math.PI / 2, 0, 0])
       outline(weave, 1.1)
     }
-    put(head, ball(headR * 0.14, 8), mTie, 0, -headR * 1.25, -headR * 0.68, [1, 0.6, 1])
+    put(head, ball(headR * 0.14, 8), mTie, 0, -headR * 0.9, -headR * 0.64, [1, 0.6, 1])
   }
 
   // ── 商店買的「安安穿搭」配件（shop.js category:'anan'，id 要對得上）──
