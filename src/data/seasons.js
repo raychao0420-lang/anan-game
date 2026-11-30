@@ -9,6 +9,7 @@ import { SEASON6, PUZZLE_BOARD } from './series6'
 import { SEASON7, STORYBOOK_BOARD } from './series7'
 import { SEASON8, ARCHIVE_BOARD } from './series8'
 import { SEASON9, TRAVEL_BOARD } from './series9'
+import { SEASON10, PHOTO_BOARD } from './series10'
 import { SERIES_TEACH } from './seriesTeach'
 
 function normalize(season, extra) {
@@ -113,6 +114,16 @@ export const SEASONS = [
     clueLabel: { zh: '小圓的腳印', en: "Xiao-Yuan's Paw Prints" },
     clueIcon: '🐈',
     subtitle: { zh: '第九季 · 已完結', en: 'Season 9 · Complete' },
+    done: true,
+  }),
+  normalize(SEASON10, {
+    key: 'season10',
+    board: PHOTO_BOARD,
+    collType: 'sticker',                                 // 沿用 S9 的 store.seriesStickers（id 已加 's10' 前綴避免撞名），不需要改引擎
+    collLabel: { zh: '回憶相片', en: 'Memory Photos' },
+    clueLabel: { zh: '小焰的火花', en: "Little Flame's Sparks" },
+    clueIcon: '🦊',
+    subtitle: { zh: '第十季 · 已完結', en: 'Season 10 · Complete' },
     done: true,
   }),
 ]

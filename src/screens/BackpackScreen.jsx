@@ -13,7 +13,8 @@ import './BackpackScreen.css'
 // 背包只放「可收藏／可使用」的道具（食物是消耗品，不進背包）
 // 「花」不是商店道具，是自己種出來採收的，所以另外接一個分頁
 const FLOWER_CAT = { id: 'flower', icon: '🌸', label: '花' }
-const BAG_CATEGORIES = [...SHOP_CATEGORIES.filter(c => c.id !== 'food'), FLOWER_CAT]
+// 'anan' 類別（安安穿搭）不走這裡的「點寵物頭像穿戴」流程，改在捏人畫面（AvatarCreatorScreen）穿戴
+const BAG_CATEGORIES = [...SHOP_CATEGORIES.filter(c => c.id !== 'food' && c.id !== 'anan'), FLOWER_CAT]
 
 // ── 花的配種：選兩朵不同的花 ＋ 金幣 → 一朵新的花 ──────────────────────
 // 種花原本的循環是「種→澆水→採收→換金幣」，金幣早就沒意義所以沒目標；

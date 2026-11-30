@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { createEngine, clearGroup, toWorldX, toWorldZ, isWallItem, toWallHeight, U } from './engine'
 import { buildPet } from './petMesh'
+import { buildAvatar } from './avatarMesh'
 import { buildDeco } from './decoMesh'
 import { buildRoom, buildGarden, buildPlant, buildFlowerDeco, buildWeather, buildFireflies, PHASE_LIGHT } from './worldMesh'
 import { chasesToy, wanderBounds } from '../data/roomRules'
@@ -23,11 +24,12 @@ const pickTarget = (nest) => {
 export default function RoomWorld3D({
   scene, theme, phase, weather, lamp = null,   // lamp: true 開／false 關／null 照晝夜自動
   pets = [], petMoods = {}, decos = [], garden = [], flowerDecos = [], nests = {}, toy = null, tool = null,
+  avatar = null,   // 安安的化身造型設定（null＝不顯示），見 avatarMesh.js 的 DEFAULT_AVATAR
   onPetClick, onDecoMove, onPlantTap, onFlowerTap, onFloorTap, onWindowTap, onToyReach, onPetPos, onPetNest,
 }) {
   const canvasRef = useRef(null)
   const engineRef = useRef(null)
-  const worldRef = useRef({ pets: new Map(), decos: new Map(), plants: new Map(), flowers: new Map(), fx: [], toy: null })
+  const worldRef = useRef({ pets: new Map(), decos: new Map(), plants: new Map(), flowers: new Map(), fx: [], toy: null, avatar: null })
   // 回呼與「當下狀態」放進 ref，這樣 render loop 不必因為 props 變動而重建
   const cb = useRef({})
   const live = useRef({ toy: null, tool: null })
@@ -145,6 +147,38 @@ export default function RoomWorld3D({
         // 眨眼：每隔幾秒壓一下
         const blink = (Math.sin(t * 0.9 + p.seed * 3) > 0.985) ? 0.12 : 1
         for (const e of parts?.eyes || []) e.scale.y = blink
+      }
+
+      // 安安的化身：在整個房間裡自由閒晃，走法跟寵物共用同一套「走到隨機目標點」邏輯，
+      // 但不會坐下、不會追玩具／零食——她是玩家角色，不是寵物。
+      {
+        const av = W.avatar
+        if (av) {
+          const dx = av.target.x - av.pos.x, dy = av.target.y - av.pos.y
+          const dist = Math.hypot(dx, dy)
+          if (dist > REACH) {
+            const step = Math.min(WALK_SPEED * 0.8 * dt, dist)   // 走得比寵物稍慢一點，像在散步
+            av.pos.x += (dx / dist) * step
+            av.pos.y += (dy / dist) * step
+            av.walking = true
+            av.facing = Math.atan2(dx, dy)
+          } else {
+            av.walking = false
+            av.wait -= dt
+            if (av.wait <= 0) { av.target = pickTarget(); av.wait = rnd(2, 6) }
+          }
+          av.group.position.set(toWorldX(av.pos.x), 0, toWorldZ(av.pos.y))
+          av.group.rotation.y = av.facing
+          const bob = av.walking ? Math.abs(Math.sin(t * 6)) * 0.03 : Math.sin(t * 1.4 + av.seed) * 0.008
+          const parts2 = av.group.userData.parts
+          if (parts2?.body) {
+            parts2.body.position.y = bob
+            parts2.body.rotation.z = av.walking ? Math.sin(t * 6) * 0.04 : 0
+          }
+          for (const [i, leg] of (parts2?.legs || []).entries()) {
+            leg.rotation.x = av.walking ? Math.sin(t * 6 + i * Math.PI) * 0.4 : 0
+          }
+        }
       }
 
       // 家具的小動作
@@ -322,6 +356,22 @@ export default function RoomWorld3D({
       group.position.set(toWorldX(pos.x), 0, toWorldZ(pos.y))
     }
   }, [pets, petMoods])
+
+  // ── 安安化身同步（捏臉／捏身材改了設定就重建一次；位置盡量延續，不會傳送到原點）──
+  useEffect(() => {
+    const engine = engineRef.current
+    if (!engine) return
+    const W = worldRef.current
+    const prev = W.avatar
+    if (prev) { engine.root.remove(prev.group); clearGroup(prev.group); W.avatar = null }
+    if (avatar) {
+      const group = buildAvatar(avatar)
+      engine.root.add(group)
+      const pos = prev?.pos || pickTarget()
+      W.avatar = { group, pos, target: pickTarget(), wait: rnd(1, 4), facing: 0, walking: false, seed: Math.random() * 10 }
+      group.position.set(toWorldX(pos.x), 0, toWorldZ(pos.y))
+    }
+  }, [avatar])
 
   // ── 家具同步 ──
   useEffect(() => {

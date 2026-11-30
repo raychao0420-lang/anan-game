@@ -610,7 +610,7 @@ export default function HomeRoomScreen({ onNavigate }) {
   const { pets, petEquipment, equippedHomeItems, homeDecoPositions, moveHomeDeco, toggleHomeItem, petMoods, updatePetMood, garden, plantSeed, collectPlant, addCoins,
           seedlings, fertilizer, waterPlant, waterAll, useFertilizer, addSeedling, updateDailyProgress,
           solveMagicPlant, recordBloom, registerWaterDay, gardenKeeper, setGardenKeeper, keeperTend, gardenDex, addFlower, petHabitat,
-          flowers, flowerDecos, placeFlower, takeFlowerBack, petNests, setPetNest } = useGameStore()
+          flowers, flowerDecos, placeFlower, takeFlowerBack, petNests, setPetNest, avatarConfig } = useGameStore()
   const containerRef = useRef(null)
 
   // 溫暖的家（室內）／ 秘密庭園（戶外）雙場景：一次只渲染一個，另一個完全卸載（省掉一半的寵物 SVG 與無限動畫）
@@ -1073,9 +1073,14 @@ export default function HomeRoomScreen({ onNavigate }) {
           ← 返回
         </motion.button>
         <span className="room-title">🏠 我的家</span>
-        <motion.button className="room-shop-btn" whileTap={{ scale: 0.9 }} onClick={() => onNavigate('shop')}>
-          🛍️ 佈置
-        </motion.button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <motion.button className="room-shop-btn" whileTap={{ scale: 0.9 }} onClick={() => onNavigate('avatar')}>
+            👧 捏安安
+          </motion.button>
+          <motion.button className="room-shop-btn" whileTap={{ scale: 0.9 }} onClick={() => onNavigate('shop')}>
+            🛍️ 佈置
+          </motion.button>
+        </div>
       </div>
 
       {/* 進場運鏡：鏡頭從遠處緩緩推進 */}
@@ -1106,6 +1111,7 @@ export default function HomeRoomScreen({ onNavigate }) {
               nests={sceneNests}
               toy={toy}
               tool={tool}
+              avatar={avatarConfig}
               onPetClick={handlePetClick}
               onDecoMove={(id, p) => moveHomeDeco(id, p.x, p.y, p.scale)}
               onPlantTap={(key) => {

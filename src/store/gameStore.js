@@ -49,6 +49,13 @@ export const useGameStore = create(
     (set, get) => ({
       coins: 0,
       activePet: 'lulu',
+      // 安安的 3D 化身造型（捏臉／捏身材的結果），見 avatarMesh.js 的 DEFAULT_AVATAR
+      avatarConfig: {
+        skin: '#F4C9A0', height: 1, build: 1,
+        hairStyle: 'long', hairColor: '#3B2A1E',
+        outfitColor: '#FF8FA3', shoeColor: '#5A4632',
+        accessory: null,   // 已購買的「安安穿搭」商店道具 id（shop.js category:'anan'），一次只能戴一件
+      },
       pets: makePets(),
       stages: makeStages(),
       ownedItems:        [],
@@ -237,6 +244,7 @@ export const useGameStore = create(
       },
 
       setActivePet: (petId) => set({ activePet: petId }),
+      setAvatarConfig: (partial) => set((s) => ({ avatarConfig: { ...s.avatarConfig, ...partial } })),
 
       buyItem: (itemId, price, moodBoost = 0) => {
         set((s) => {
@@ -974,6 +982,16 @@ export const useGameStore = create(
           if (!state.petEquipment[id])
             state.petEquipment[id] = []
         })
+        if (!state.avatarConfig) {
+          state.avatarConfig = {
+            skin: '#F4C9A0', height: 1, build: 1,
+            hairStyle: 'long', hairColor: '#3B2A1E',
+            outfitColor: '#FF8FA3', shoeColor: '#5A4632',
+            accessory: null,
+          }
+        } else if (state.avatarConfig.accessory === undefined) {
+          state.avatarConfig.accessory = null
+        }
         if (state.examBossCleared === undefined) state.examBossCleared = false
         if (!state.subjectPerfects) {
           state.subjectPerfects = { math: 0, social: 0, nature: 0, chinese: 0 }

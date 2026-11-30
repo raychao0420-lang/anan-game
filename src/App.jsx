@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useGameStore } from './store/gameStore'
 import HomeScreen from './screens/HomeScreen'
@@ -11,6 +11,9 @@ import DailyScreen from './screens/DailyScreen'
 import BossScreen from './screens/BossScreen'
 import AchievementScreen from './screens/AchievementScreen'
 import HomeRoomScreen from './screens/HomeRoomScreen'
+// 跟 HomeRoomScreen 內的 RoomWorld3D 一樣懶載入：這個畫面直接 import three.js 做即時預覽，
+// 不 lazy 的話每個人一開就要多下載一份 three.js，即使從來不開這個畫面。
+const AvatarCreatorScreen = lazy(() => import('./screens/AvatarCreatorScreen'))
 import BackpackScreen from './screens/BackpackScreen'
 import ExamBossScreen from './screens/ExamBossScreen'
 import MaketenScreen from './screens/MaketenScreen'
@@ -96,6 +99,11 @@ export default function App() {
         {screen === 'daily'        && wrap('daily', <DailyScreen onNavigate={setScreen} />)}
         {screen === 'achievements' && wrap('achievements', <AchievementScreen onNavigate={setScreen} />)}
         {screen === 'homeroom'     && wrap('homeroom', <HomeRoomScreen onNavigate={setScreen} />)}
+        {screen === 'avatar'       && wrap('avatar', (
+          <Suspense fallback={<div className="room-3d-loading">🧊 捏人中…</div>}>
+            <AvatarCreatorScreen onNavigate={setScreen} />
+          </Suspense>
+        ))}
         {screen === 'backpack'     && wrap('backpack', <BackpackScreen onNavigate={setScreen} />)}
         {screen === 'examboss'    && wrap('examboss', <ExamBossScreen  onBack={() => setScreen('home')} />)}
         {screen === 'maketen'     && wrap('maketen',  <MaketenScreen    onBack={() => setScreen('home')} />)}

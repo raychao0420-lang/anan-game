@@ -426,9 +426,30 @@ export const PETS = {
     happyEmoji: '🥰',
     sadEmoji: '🥺',
   },
+  // 小焰：連載劇《狐火的心願》終章加入的極光狐狸（事件限定，不可金幣購買）
+  // 主題「想被看見」：芬蘭傳說裡在雪地奔跑、尾巴掃出極光火花的狐狸（revontulet），
+  // 跑了幾百年，只是想要有人願意抬頭看牠一眼——安安真的看見了。
+  xiaoyan: {
+    id: 'xiaoyan',
+    name: '小焰',
+    breed: '極光狐狸（傳說中的 revontulet）',
+    personality: '芬蘭傳說裡的狐狸，奔跑時尾巴會掃起雪花、擦出火花，那就是極光；牠已經在雪地上跑了好幾百年，安靜、溫暖，只是想要有人願意抬頭看牠一眼',
+    unlockCost: 0,
+    purchasable: false,
+    unlockHint: '完成《狐火的心願》終章被看見的光，把十二張回憶相片全部集滿，小焰就會跳進你的行李箱，跟你一起回家！',
+    stages: [
+      null,
+      { emoji: '🦊', label: '雪地裡的影子',   size: '5rem', bg: '#1E2A4A', border: '#4A5F8A' },
+      { emoji: '🦊', label: '尾巴尖的火光',   size: '5rem', bg: '#2A3A5A', border: '#6B7FB0' },
+      { emoji: '🦊', label: '走出雪地的狐狸', size: '5rem', bg: '#E8F4EE', border: '#4FD8A0' },
+      { emoji: '🦊', label: '被看見的小焰',   size: '5rem', bg: '#F4EEFF', border: '#8B7CF6', glow: true },
+    ],
+    happyEmoji: '🥰',
+    sadEmoji: '🥺',
+  },
 }
 
-export const PET_ORDER = ['lulu', 'hana', 'kotaro', 'jiji', 'kitsune', 'mejiro', 'penguin', 'owl', 'seal', 'beaver', 'hamster', 'dino', 'monkey', 'raccoon', 'twinkle', 'luna', 'pluto', 'xiaoq', 'feifei', 'xiaohu', 'arong', 'yuanyuan', 'along']
+export const PET_ORDER = ['lulu', 'hana', 'kotaro', 'jiji', 'kitsune', 'mejiro', 'penguin', 'owl', 'seal', 'beaver', 'hamster', 'dino', 'monkey', 'raccoon', 'twinkle', 'luna', 'pluto', 'xiaoq', 'feifei', 'xiaohu', 'arong', 'yuanyuan', 'along', 'xiaoyan']
 
 // ── 寵物專屬技能 & 能量系統 ─────────────────────────────────────────────
 // 能量靠答題回復（每題 +5，答對答錯都給），手動按技能鈕發動、消耗 20 能量。
@@ -473,6 +494,8 @@ export const PET_SKILLS = {
   yuanyuan:{ name: '等一下下', icon: '🌌', effect: { type: 'time',  value: 9 },  desc: '這一題 +9 秒（等了七千三百天的貓，很會等）' },
   // 阿藍是山那一邊的目擊者，眼睛看得最遠 → 技能是「看得更遠」，多給時間慢慢看清楚
   along:   { name: '山的眼睛', icon: '👁️', effect: { type: 'time',  value: 8 },  desc: '這一題 +8 秒（阿藍在山裡看得最遠）' },
+  // 小焰一直在雪地裡奔跑，掃出一路火花 → 技能是「加碼金幣」，像牠尾巴掃出的那些亮晶晶火花
+  xiaoyan: { name: '狐火火花', icon: '🦊', effect: { type: 'coin',  add: 18 },   desc: '這一題答對 +18 金幣（尾巴掃過的火花，閃閃發亮）' },
 }
 
 // 動物小知識：每隻寵物兩則真實的特徵，讓安安一邊養寵物一邊認識牠。
@@ -571,5 +594,9 @@ export const PET_TRAITS = {
   along: [
     '台灣藍鵲是台灣特有種，尾羽長度幾乎跟身體一樣長，飛起來像拖著一條藍色緞帶。',
     '牠們會「合作育雛」——去年出生的哥哥姊姊，今年會留下來幫爸媽顧巢、餵新出生的弟弟妹妹。',
+  ],
+  xiaoyan: [
+    '芬蘭語稱極光為 revontulet，直譯是「狐狸之火」，傳說北極狐奔跑時尾巴掃起雪花、摩擦出火花，才有了會發光的天空。',
+    '真正的北極狐冬天全身會換成雪白色的毛，躲在雪地裡幾乎看不見，耳朵又小又圓，可以減少體溫散失。',
   ],
 }

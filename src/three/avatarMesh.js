@@ -1,0 +1,282 @@
+// 安安的 3D 化身：跟寵物（petMesh.js）走同一套「賽璐璐卡通＋黑色描邊」風格，
+// 用基本幾何體程式化組出來，不需要準備模型檔。這樣捏臉／捏身材只是改參數，
+// 不用重新建模——跟寵物進化換色是同一個道理。
+//
+// 可調參數（AvatarCreatorScreen 的滑桿／色票都是在改這個 config）：
+//   skin       膚色（hex）
+//   height     身高倍率（0.85~1.15）
+//   build      體型胖瘦倍率（0.85~1.15，只影響軀幹／四肢粗細，不影響身高）
+//   hairStyle  'long' | 'short' | 'ponytail' | 'twintails'
+//   hairColor  髮色（hex）
+//   outfitColor 衣服顏色（hex）
+//   shoeColor  鞋子顏色（hex）
+//
+// ⚠️ 預設長髮：使用者偏好安安的造型一律是長髮（見 [[user_anan]] 記憶），
+//    這裡只是「可以自訂」，不是把長髮拿掉——DEFAULT_CONFIG 仍然是長髮。
+import * as THREE from 'three'
+
+const BASE = 0.62   // 跟 petMesh.js 的 BASE 對齊，同一個房間裡身高比例才合理
+
+export const DEFAULT_AVATAR = {
+  skin: '#F4C9A0',
+  height: 1,
+  build: 1,
+  hairStyle: 'long',
+  hairColor: '#3B2A1E',
+  outfitColor: '#FF8FA3',
+  shoeColor: '#5A4632',
+}
+
+// ── 跟 petMesh.js 相同手法的小工具（各自獨立一份，避免把 avatar 耦合進寵物的 EVO 系統）──
+const GRADIENT = (() => {
+  const tex = new THREE.DataTexture(new Uint8Array([80, 170, 255]), 3, 1, THREE.RedFormat)
+  tex.minFilter = tex.magFilter = THREE.NearestFilter
+  tex.needsUpdate = true
+  return tex
+})()
+const shared = (m) => { m.userData.shared = true; return m }
+const matCache = new Map()
+const toon = (color) => {
+  const key = String(color)
+  if (!matCache.has(key)) matCache.set(key, shared(new THREE.MeshToonMaterial({ color, gradientMap: GRADIENT })))
+  return matCache.get(key)
+}
+const OUTLINE_MAT = shared(new THREE.MeshBasicMaterial({ color: 0x2a1e14, side: THREE.BackSide }))
+const EYE_HILIGHT = shared(new THREE.MeshBasicMaterial({ color: 0xffffff }))
+const blushMat = shared(new THREE.MeshBasicMaterial({ color: 0xff9db0, transparent: true, opacity: 0.5 }))
+
+const ball = (r, s = 14) => new THREE.SphereGeometry(r, s, Math.max(8, s - 4))
+const capsule = (r, len, s = 10) => new THREE.CapsuleGeometry(r, len, 3, s)
+
+function put(parent, geo, material, x, y, z, scale, rot) {
+  const m = new THREE.Mesh(geo, material)
+  m.position.set(x, y, z)
+  if (scale) m.scale.set(scale[0], scale[1], scale[2])
+  if (rot) m.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0)
+  parent.add(m)
+  return m
+}
+
+const OUTLINE_W = 0.017
+function outline(mesh, thickness = 1.07) {
+  const o = new THREE.Mesh(mesh.geometry, OUTLINE_MAT)
+  const geo = mesh.geometry
+  if (!geo.boundingSphere) geo.computeBoundingSphere()
+  const r = geo.boundingSphere.radius * Math.max(mesh.scale.x, mesh.scale.y, mesh.scale.z)
+  o.scale.setScalar(Math.max(thickness, 1 + OUTLINE_W / Math.max(r, 0.02)))
+  o.position.copy(mesh.position)
+  o.rotation.copy(mesh.rotation)
+  o.scale.multiply(mesh.scale)
+  mesh.parent.add(o)
+  return o
+}
+
+// 斑塊／臉貼片：跟 petMesh.js 的 patch() 一樣，貼在球面上的一小片球殼。
+// phi=π/2 是正前方（+z）、theta 從 0（頭頂）到 π（下巴）。
+function patch(parent, r, mat, phi, phiLen, theta, thetaLen, cx = 0, cy = 0, cz = 0) {
+  const geo = new THREE.SphereGeometry(r * 1.015, 16, 12, phi - phiLen / 2, phiLen, theta - thetaLen / 2, thetaLen)
+  const m = new THREE.Mesh(geo, mat)
+  m.position.set(cx, cy, cz)
+  parent.add(m)
+  return m
+}
+const FRONT = Math.PI / 2
+
+export function buildAvatar(config = {}) {
+  const c = { ...DEFAULT_AVATAR, ...config }
+  const s = BASE * (c.height ?? 1)
+  const build = c.build ?? 1
+
+  const g = new THREE.Group()
+  g.userData.pick = { type: 'avatar', id: 'anan' }
+  const parts = { legs: [] }
+  g.userData.parts = parts
+
+  const mSkin = toon(c.skin)
+  const mHair = toon(c.hairColor)
+  const mOutfit = toon(c.outfitColor)
+  const mShoe = toon(c.shoeColor)
+
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(s * 0.46, 18),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.2, depthWrite: false })
+  )
+  shadow.rotation.x = -Math.PI / 2
+  shadow.position.y = 0.01
+  g.add(shadow)
+  parts.shadow = shadow
+
+  const body = new THREE.Group()
+  g.add(body)
+  parts.body = body
+
+  // ── 腿：兩條直直站著的膠囊腿，站姿比寵物簡單，不需要關節 ──
+  const legR = s * 0.075 * build
+  const legLen = s * 0.40
+  const legY = legLen * 0.5 + legR
+  for (const sx of [-1, 1]) {
+    const leg = put(body, capsule(legR, legLen * 0.7), mSkin, sx * s * 0.09, legY, 0)
+    outline(leg, 1.08)
+    parts.legs.push(leg)
+    // 鞋子：腳掌貼地的小橢圓
+    put(body, ball(legR * 1.25, 10), mShoe, sx * s * 0.09, s * 0.03, s * 0.035, [1.15, 0.65, 1.35])
+  }
+
+  // ── 軀幹（裙裝一體成形：上半身膠囊＋裙擺是加大的下半段，同一塊顏色就不用拼接）──
+  const torsoR = s * 0.165 * build
+  const torsoLen = s * 0.30
+  const torsoY = legLen + legR + torsoLen * 0.5 + torsoR * 0.3
+  const torso = put(body, capsule(torsoR, torsoLen), mOutfit, 0, torsoY, 0)
+  outline(torso, 1.07)
+  parts.torso = torso
+  // 裙擺：壓扁加寬的半球貼在軀幹底部，撐出一個小裙子的輪廓
+  put(body, ball(torsoR * 1.35, 12), mOutfit, 0, torsoY - torsoLen * 0.42, 0, [1, 0.55, 1])
+
+  // ── 手臂：兩條細膠囊，自然垂在身體兩側，微微外張避免穿模 ──
+  const armR = s * 0.05 * build
+  const armLen = s * 0.30
+  const shoulderY = torsoY + torsoLen * 0.46
+  for (const sx of [-1, 1]) {
+    const arm = put(body, capsule(armR, armLen * 0.72), mSkin,
+      sx * (torsoR + armR * 0.9), shoulderY - armLen * 0.42, 0, null, [0, 0, sx * 0.14])
+    outline(arm, 1.1)
+    // 手：小圓球貼在手臂末端
+    put(body, ball(armR * 1.2, 8), mSkin, sx * (torsoR + armR * 0.9 + Math.sin(sx * 0.14) * armLen * 0.36),
+      shoulderY - armLen * 0.78, Math.cos(0.14) * 0)
+  }
+
+  // ── 頭：臉是膚色球，頭髮是外層稍大的球（整顆先當頭皮），臉用 patch 挖出一塊膚色的臉 ──
+  const headR = s * 0.195 * (0.9 + 0.1 * build)
+  const neckY = shoulderY + headR * 0.22
+  const head = new THREE.Group()
+  head.position.set(0, neckY + headR * 0.95, s * 0.012)
+  body.add(head)
+  parts.head = head
+  outline(put(body, capsule(torsoR * 0.42, headR * 0.5), mSkin,
+    0, (shoulderY + head.position.y) / 2, head.position.z * 0.5), 1.08)
+
+  const skin = put(head, ball(headR, 16), mSkin, 0, 0, 0)
+  outline(skin, 1.06)
+  // 頭皮（頭髮）：整顆稍微放大的球蓋在外面，臉的部分再貼膚色回去
+  const scalp = put(head, ball(headR * 1.03, 16), mHair, 0, headR * 0.02, 0)
+  outline(scalp, 1.06)
+  // 臉：貼在正前方的膚色橢圓（蓋掉頭皮球前方那一塊），露出五官的位置
+  patch(head, headR * 1.03, mSkin, FRONT, 1.55, 1.62, 1.55)
+
+  // 眼睛（大眼＋高光，跟寵物同一套手法）
+  const eyeR = headR * 0.14
+  for (const sx of [-1, 1]) {
+    const e = put(head, ball(eyeR, 12), toon('#2A1E14'), sx * headR * 0.36, -headR * 0.02, headR * 0.90)
+    put(e, ball(eyeR * 0.34, 8), EYE_HILIGHT, eyeR * 0.3, eyeR * 0.32, eyeR * 0.62)
+  }
+  // 腮紅
+  for (const sx of [-1, 1]) {
+    put(head, ball(headR * 0.11, 8), blushMat, sx * headR * 0.48, -headR * 0.20, headR * 0.80, [1.3, 0.8, 0.5])
+  }
+
+  // ── 頭髮款式：預設長髮，其餘款式可自訂 ──
+  const hairStyle = c.hairStyle || 'long'
+  if (hairStyle === 'long' || hairStyle === 'ponytail') {
+    // 長髮／馬尾都先有一片貼背的長髮簾，差別在馬尾另外多一截束起來的尾巴
+    const back = put(head, capsule(headR * 0.62, headR * 1.7), mHair,
+      0, -headR * 0.75, -headR * 0.55, [0.78, 1, 0.55])
+    outline(back, 1.08)
+  }
+  if (hairStyle === 'short') {
+    // 短髮就只有頭皮那顆球，稍微加一點鬢角感：在耳朵旁補一小塊
+    for (const sx of [-1, 1]) put(head, ball(headR * 0.22, 8), mHair, sx * headR * 0.92, -headR * 0.05, headR * 0.1, [0.7, 1.3, 0.9])
+  }
+  if (hairStyle === 'ponytail') {
+    const tail = put(head, capsule(headR * 0.16, headR * 1.3), mHair,
+      0, -headR * 0.3, -headR * 1.05, [1, 1, 1], [0.55, 0, 0])
+    outline(tail, 1.1)
+  }
+  if (hairStyle === 'twintails') {
+    for (const sx of [-1, 1]) {
+      const tail = put(head, capsule(headR * 0.16, headR * 1.15), mHair,
+        sx * headR * 0.95, -headR * 0.35, -headR * 0.15, [1, 1, 1], [0.28, 0, sx * 0.18])
+      outline(tail, 1.1)
+    }
+  }
+
+  // ── 商店買的「安安穿搭」配件（shop.js category:'anan'，id 要對得上）──
+  // 一次只戴一件（config.accessory 是單一 id 或 null），款式跟商店描述對應，顏色固定、不跟著髮色/衣服變，
+  // 這樣在商店縮圖跟戴上去才會是同一個東西。
+  if (c.accessory) buildAccessory(head, body, headR, torsoR, neckY, c.accessory)
+
+  parts.standY = legLen + legR
+  parts.canSit = false   // 安安站著走動就好，不套寵物的坐下動畫
+  return g
+}
+
+function buildAccessory(head, body, headR, torsoR, neckY, id) {
+  switch (id) {
+    case 'anan_bow': {
+      // 頭頂偏一側的蝴蝶結：兩片壓扁的球當作蝴蝶結的兩瓣，中間一顆小球當結
+      const mBow = toon('#FF6FA5')
+      const bx = headR * 0.55, by = headR * 0.85, bz = -headR * 0.15
+      for (const sx of [-1, 1]) {
+        const wing = put(head, ball(headR * 0.26, 10), mBow, bx + sx * headR * 0.22, by, bz, [1, 0.62, 0.75])
+        outline(wing, 1.1)
+      }
+      put(head, ball(headR * 0.12, 8), toon('#D44A80'), bx, by, bz)
+      break
+    }
+    case 'anan_beret': {
+      // 貝雷帽：壓得很扁的圓柱，微微側傾
+      const mBeret = toon('#7A2E3A')
+      const beret = put(head, new THREE.CylinderGeometry(headR * 1.0, headR * 0.92, headR * 0.34, 16),
+        mBeret, headR * 0.1, headR * 0.92, -headR * 0.05, null, [0.12, 0, 0.1])
+      outline(beret, 1.08)
+      put(head, ball(headR * 0.08, 6), toon('#5A1E28'), headR * 0.1, headR * 1.12, -headR * 0.05)
+      break
+    }
+    case 'anan_flower': {
+      // 花冠：一圈小花（每朵五片花瓣圍一顆花心），貼著頭頂邊緣排成一圈
+      const petalColors = ['#FF8FA3', '#FFD36E', '#B48BE0', '#8FD17A']
+      const n = 7
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2
+        const fx = Math.sin(a) * headR * 0.98, fz = Math.cos(a) * headR * 0.98
+        const mPetalColor = toon(petalColors[i % petalColors.length])
+        for (let k = 0; k < 5; k++) {
+          const pa = (k / 5) * Math.PI * 2
+          put(head, ball(headR * 0.1, 6), mPetalColor,
+            fx + Math.sin(pa) * headR * 0.1, headR * 0.62, fz + Math.cos(pa) * headR * 0.1, [1, 0.6, 1])
+        }
+        put(head, ball(headR * 0.06, 6), toon('#FFE98A'), fx, headR * 0.66, fz)
+      }
+      break
+    }
+    case 'anan_tiara': {
+      // 小皇冠：前額一道弧形底座 + 三顆往上尖的小三角（用壓扁的圓錐）
+      const mGold = toon('#FFD700')
+      for (const [sx, h] of [[-1, 0.5], [0, 0.78], [1, 0.5]]) {
+        const spike = put(head, new THREE.ConeGeometry(headR * 0.14, headR * h, 8), mGold,
+          sx * headR * 0.32, headR * (0.78 + h * 0.5), headR * 0.86)
+        outline(spike, 1.1)
+      }
+      const band = put(head, new THREE.TorusGeometry(headR * 0.5, headR * 0.05, 8, 16, Math.PI * 0.9),
+        mGold, 0, headR * 0.72, headR * 0.80, null, [Math.PI / 2, 0, Math.PI * 1.05])
+      outline(band, 1.1)
+      break
+    }
+    case 'anan_sunglass': {
+      // 太陽眼鏡：一塊深色扁平方塊貼在眼睛前方，剛好蓋住兩顆眼睛
+      const mLens = toon('#2A2A2E')
+      const glasses = put(head, new THREE.BoxGeometry(headR * 1.0, headR * 0.26, headR * 0.1),
+        mLens, 0, -headR * 0.02, headR * 0.98)
+      outline(glasses, 1.05)
+      break
+    }
+    case 'anan_scarf': {
+      // 圍巾：脖子位置一圈胖胖的圓環（掛在 body 上，不是 head，才不會跟著轉頭）
+      const mScarf = toon('#C9524A')
+      const scarf = put(body, new THREE.TorusGeometry(torsoR * 0.56, torsoR * 0.3, 8, 16),
+        mScarf, 0, neckY, torsoR * 0.1, [1, 1, 0.6], [Math.PI / 2, 0, 0])
+      outline(scarf, 1.1)
+      break
+    }
+    default: break
+  }
+}

@@ -10,7 +10,7 @@ import './ShopScreen.css'
 export default function ShopScreen({ onNavigate }) {
   const {
     coins, activePet, pets, ownedItems,
-    petEquipment, equippedHomeItems,
+    petEquipment, equippedHomeItems, avatarConfig,
     buyItem, feedPet,
     seedlings, fertilizer, buySeedling, buyFertilizer,
   } = useGameStore()
@@ -26,7 +26,10 @@ export default function ShopScreen({ onNavigate }) {
 
   const isHomePlaced = (item) => equippedHomeItems.includes(item.id)
   const anyPetEquipped = (item) => Object.values(petEquipment).some(arr => arr.includes(item.id))
-  const isAnyEquipped = (item) => item.category === 'home' ? isHomePlaced(item) : anyPetEquipped(item)
+  const isAnyEquipped = (item) =>
+    item.category === 'home' ? isHomePlaced(item)
+    : item.category === 'anan' ? avatarConfig.accessory === item.id
+    : anyPetEquipped(item)
 
   const filtered = SHOP_ITEMS.filter((i) => i.category === category)
 
@@ -217,9 +220,9 @@ export default function ShopScreen({ onNavigate }) {
                 <motion.button
                   className="shop-owned-tag"
                   whileTap={{ scale: 0.92 }}
-                  onClick={() => onNavigate('backpack')}
+                  onClick={() => onNavigate(item.category === 'anan' ? 'avatar' : 'backpack')}
                 >
-                  ✅ 已擁有 · 🎒 去背包{isHome ? '擺放' : '穿戴'}
+                  {item.category === 'anan' ? '✅ 已擁有 · 👧 去捏人穿戴' : `✅ 已擁有 · 🎒 去背包${isHome ? '擺放' : '穿戴'}`}
                 </motion.button>
               ) : item.boss ? (
                 <div className="shop-boss-locked">⚔️ Boss獎勵</div>

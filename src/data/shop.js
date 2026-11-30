@@ -3,6 +3,7 @@ export const SHOP_CATEGORIES = [
   { id: 'hat',       label: '帽子', icon: '🎩' },
   { id: 'clothes',   label: '衣著', icon: '👗' },
   { id: 'accessory', label: '配件', icon: '👓' },
+  { id: 'anan',      label: '安安穿搭', icon: '👧' },
   { id: 'toy',       label: '玩具', icon: '🎮' },
   { id: 'home',      label: '家居', icon: '🏠' },
   { id: 'garden',    label: '花園', icon: '🌱' },
@@ -51,6 +52,13 @@ export const SHOP_ITEMS = [
   { id: 'wings',     name: '天使翅膀', emoji: '🪽', category: 'accessory', price: 280, desc: '天上飛的感覺～' },
   { id: 'magic_wand',name: '魔法棒',   emoji: '🪄', category: 'accessory', price: 240, desc: '揮一揮變魔法！' },
   { id: 'sunglasses',name: '墨鏡',     emoji: '🕶️', category: 'accessory', price: 160, desc: '酷到爆！' },
+  // ── 安安穿搭（戴在安安的 3D 化身上，不是寵物，見 avatarMesh.js 的 ANAN_ACCESSORIES）──
+  { id: 'anan_bow',      name: '蝴蝶結',   emoji: '🎀', category: 'anan', price: 80,  desc: '戴在頭上，可愛加倍', slot: 'head' },
+  { id: 'anan_beret',    name: '貝雷帽',   emoji: '🧢', category: 'anan', price: 120, desc: '藝術家的氣質', slot: 'head' },
+  { id: 'anan_flower',   name: '花冠',     emoji: '🌸', category: 'anan', price: 150, desc: '一整圈小花圍著頭', slot: 'head' },
+  { id: 'anan_tiara',    name: '小皇冠',   emoji: '👑', category: 'anan', price: 300, desc: '今天就是公主', slot: 'head' },
+  { id: 'anan_sunglass', name: '太陽眼鏡', emoji: '🕶️', category: 'anan', price: 100, desc: '戴起來超酷', slot: 'face' },
+  { id: 'anan_scarf',    name: '圍巾',     emoji: '🧣', category: 'anan', price: 90,  desc: '圍在脖子上暖暖的', slot: 'neck' },
   // ── 玩具 ──
   { id: 'ball',     name: '網球',     emoji: '🎾', category: 'toy', price: 80,  desc: 'LULU 愛追' },
   { id: 'teddy',    name: '玩偶',     emoji: '🧸', category: 'toy', price: 120, desc: '軟綿綿' },
@@ -160,6 +168,8 @@ export const SHOP_ITEMS = [
   { id: 'travel_notebook', name: '安安的旅行手帳', emoji: '📔', category: 'rare', price: 0, desc: '《羅馬與極光》終章，十二張貼紙全部貼滿的旅行手帳——萬神殿的光圈、競技場、疊起來的廣場、兩千年的水、最小的國家、羅馬的貓，然後往北：換過三次主人的要塞、鑿進岩石的教堂、馴鹿角的城市、聖誕老人、把名字拿回來、極光。每一頁旁邊都有安安自己算過的數字，還有一行歪歪的字：「這些都是我親手算出來的，不是別人告訴我的。」最後一頁夾著一根橘色的貓毛。', boss: true },
   // ── 連載劇《大溪疑案簿》信物（劇情獎勵，不可購買）──
   { id: 'unwritten_daxi', name: '沒有寫下來的大溪', emoji: '📓', category: 'rare', price: 0, desc: '《大溪疑案簿》終章，一本刻意留了空白頁的書。十二張史料卡的故事都寫在裡面——海山堡、河港、大圳、通議第、店屋、礦坑、牌樓、七圓、四十八甲、一九〇七，還有沒有名字的人。只有最後一頁沒有畫任何圖，安安在旁邊寫著：「這裡本來有人。他們的名字，我們沒有查到。可是我們知道——這裡，本來有人。」書頁夾層裡，藏著一根藍色的長尾羽。', boss: true },
+  // ── 連載劇《狐火的心願》信物（劇情獎勵，不可購買）──
+  { id: 'memory_photobook', name: '安安的回憶相片本', emoji: '📷', category: 'rare', price: 0, desc: '《狐火的心願》終章，十二張回憶相片全部貼滿的相片本——夜行北方、聖誕老人村、北極圈線、雪林傍晚、玻璃屋、極光之夜、南下清晨、回到赫爾辛基、自由日、渡輪上、塔林與烤鮭魚、回家。這是安安真的去過一趟之後，自己把分數、整數相除、簡化運算和小數乘法全部算過一遍補回來的記錄。最後一頁夾著一小撮暖黃色的毛，摸起來，還有一點點溫溫的。', boss: true },
 ]
 
 // 新寵物（波波/嚕嚕/圓圓/阿丁/小麥）的食物偏好。原本食物 exp 只列了 6 隻，
