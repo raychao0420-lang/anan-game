@@ -223,44 +223,53 @@ export function buildAvatar(config = {}) {
   outline(skin, 1.06)
   // 頭皮（頭髮）：比頭骨大一圈的球當頭髮的「厚度」（之前只大 3%，髮際線貼太緊看起來像貼紙，
   // 改大到 8% 才有頭髮蓋在頭骨外面一層的蓬鬆感，使用者有抓到這個問題）
-  const scalpR = headR * 1.08
+  const scalpR = headR * 1.05
   const scalp = put(head, ball(scalpR, 16), mHair, 0, headR * 0.02, 0)
   outline(scalp, 1.06)
   // 臉：貼在正前方的膚色大橢圓，寬度蓋到耳朵、長度蓋到下巴——
-  // 之前範圍太小（只到臉頰中段、下巴以下還是頭髮色），側面或低頭角度會看到頭髮色從下巴/臉頰邊緣漏出來，
-  // 這就是「頭型怪怪的」的真正原因，不是厚度本身，是貼片範圍沒蓋滿整張臉
-  patch(head, scalpR, mSkin, FRONT, 2.3, 2.1, 2.05)
+  // 之前髮際線太低、頭髮幾乎包到眉毛，整顆頭像戴了一頂黑色安全帽，臉只剩下巴那一小塊露出來，
+  // 這才是「跟皮克敏差太多」的主因：參考 Mii 的瀏海是貼著額頭上緣一條，不是整顆頭包到眼睛上面。
+  // 把髮際線往上提（theta 起點從 1.0 提到 0.85）、左右也多露一點臉頰，額頭跟臉頰都要看得到膚色
+  patch(head, scalpR, mSkin, FRONT, 2.5, 1.975, 2.25)
 
-  // 眼睛：故意放很大（headR*0.22，比寵物的 0.17~0.20 還大一點），這是可愛感最主要的來源，
-  // 兩個高光點（主高光+小反光）比單一高光更有「亮晶晶」的感覺
+  // 眼睛：之前兩顆純黑眼球靠得太近，距離一近看起來像中間連在一起的一條黑色面罩，
+  // 不像「兩隻眼睛」——參考皮克敏 Mii，眼睛是黑色瞳孔+明顯的白眼白，兩顆分得開、臉看得見，
+  // 這裡改成「白眼白墊底＋小一點的黑瞳孔疊上去」，眼距也拉開一點（0.38→0.42）
   // 眼睛形式：round(預設圓眼) / sparkle(閃亮大眼多反光) / sleepy(彎彎笑眼) / cat(貓系上揚眼)
   const eyeStyle = c.eyeStyle || 'round'
-  const eyeR = headR * 0.22
+  const eyeX = headR * 0.42
+  const scleraR = headR * 0.2
+  const pupilR = headR * 0.125
   const mPupil = toon('#2A1E14')
   for (const sx of [-1, 1]) {
     if (eyeStyle === 'sleepy') {
       // 瞇眼笑：不畫眼球，用一道上彎的粗弧線代表閉起來的笑眼
-      const e = put(head, new THREE.TorusGeometry(eyeR * 0.78, eyeR * 0.17, 6, 10, Math.PI * 0.85),
-        mPupil, sx * headR * 0.38, headR * 0.02, headR * 0.96, null, [0, 0, Math.PI * 0.08])
+      const e = put(head, new THREE.TorusGeometry(scleraR * 0.85, scleraR * 0.19, 6, 10, Math.PI * 0.85),
+        mPupil, sx * eyeX, headR * 0.02, headR * 0.96, null, [0, 0, Math.PI * 0.08])
       outline(e, 1.15)
     } else if (eyeStyle === 'cat') {
-      // 貓系眼：扁長杏仁形，外眼角往上翹，瞳孔直立一條縫
-      const e = put(head, ball(eyeR, 12), mPupil,
-        sx * headR * 0.38, -headR * 0.02, headR * 0.95, [1.28, 0.6, 0.55], [0, 0, sx * 0.32])
-      put(e, ball(eyeR * 0.3, 8), EYE_HILIGHT, eyeR * 0.15, eyeR * 0.35, eyeR * 0.8)
+      // 貓系眼：白眼白打底成扁長杏仁形，外眼角往上翹，瞳孔直立一條縫疊在上面
+      const white = put(head, ball(scleraR, 12), EYE_HILIGHT,
+        sx * eyeX, -headR * 0.02, headR * 0.93, [1.3, 0.62, 0.55], [0, 0, sx * 0.32])
+      outline(white, 1.08)
+      const e = put(head, ball(pupilR, 12), mPupil,
+        sx * eyeX, -headR * 0.02, headR * 0.97, [1.15, 0.72, 0.6], [0, 0, sx * 0.32])
+      put(e, ball(pupilR * 0.35, 8), EYE_HILIGHT, pupilR * 0.2, pupilR * 0.4, pupilR * 0.75)
     } else {
-      // round／sparkle 共用圓眼球，sparkle 再多補兩顆小反光點拼出「亮晶晶」感
-      const e = put(head, ball(eyeR, 12), mPupil, sx * headR * 0.38, -headR * 0.02, headR * 0.95)
-      put(e, ball(eyeR * 0.4, 8), EYE_HILIGHT, eyeR * 0.32, eyeR * 0.36, eyeR * 0.68)
-      put(e, ball(eyeR * 0.18, 6), EYE_HILIGHT, -eyeR * 0.3, -eyeR * 0.2, eyeR * 0.68)
+      // round／sparkle 共用：白眼白墊底，黑瞳孔縮小疊在上面，臉才看得出「眼睛」而不是一片黑
+      const white = put(head, ball(scleraR, 12), EYE_HILIGHT, sx * eyeX, -headR * 0.015, headR * 0.92, [1, 1.08, 0.6])
+      outline(white, 1.1)
+      const e = put(head, ball(pupilR, 12), mPupil, sx * eyeX, -headR * 0.02, headR * 0.97)
+      put(e, ball(pupilR * 0.42, 8), EYE_HILIGHT, pupilR * 0.3, pupilR * 0.38, pupilR * 0.7)
+      put(e, ball(pupilR * 0.2, 6), EYE_HILIGHT, -pupilR * 0.32, -pupilR * 0.22, pupilR * 0.7)
       if (eyeStyle === 'sparkle') {
-        put(e, ball(eyeR * 0.15, 6), EYE_HILIGHT, eyeR * 0.08, -eyeR * 0.5, eyeR * 0.72)
-        put(e, ball(eyeR * 0.24, 6), EYE_HILIGHT, -eyeR * 0.05, eyeR * 0.58, eyeR * 0.6)
+        put(e, ball(pupilR * 0.17, 6), EYE_HILIGHT, pupilR * 0.08, -pupilR * 0.55, pupilR * 0.75)
+        put(e, ball(pupilR * 0.26, 6), EYE_HILIGHT, -pupilR * 0.06, pupilR * 0.6, pupilR * 0.62)
       }
     }
     // 眉毛：細長膠囊橫放在眼睛上方，有眉毛表情才會活起來，不是面具臉
     put(head, capsule(headR * 0.04, headR * 0.3, 6), mHair,
-      sx * headR * 0.38, headR * 0.22, headR * 0.97, null, [0, 0, Math.PI / 2 + sx * 0.18])
+      sx * eyeX, headR * 0.26, headR * 0.97, null, [0, 0, Math.PI / 2 + sx * 0.18])
   }
   // 腮紅：加大、加深一點，才會在縮圖大小也看得出來
   for (const sx of [-1, 1]) {
