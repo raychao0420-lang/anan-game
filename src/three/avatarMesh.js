@@ -25,6 +25,7 @@ export const DEFAULT_AVATAR = {
   hairColor: '#3B2A1E',
   outfitColor: '#FF8FA3',
   shoeColor: '#5A4632',
+  accessories: { head: null, face: null, neck: null },
 }
 
 // ── 跟 petMesh.js 相同手法的小工具（各自獨立一份，避免把 avatar 耦合進寵物的 EVO 系統）──
@@ -204,9 +205,11 @@ export function buildAvatar(config = {}) {
   }
 
   // ── 商店買的「安安穿搭」配件（shop.js category:'anan'，id 要對得上）──
-  // 一次只戴一件（config.accessory 是單一 id 或 null），款式跟商店描述對應，顏色固定、不跟著髮色/衣服變，
+  // 三個獨立槽位可以同時戴（帽子/眼鏡/圍巾），款式跟商店描述對應，顏色固定、不跟著髮色/衣服變，
   // 這樣在商店縮圖跟戴上去才會是同一個東西。
-  if (c.accessory) buildAccessory(head, body, headR, torsoR, neckY, c.accessory)
+  for (const slotId of Object.values(c.accessories || {})) {
+    if (slotId) buildAccessory(head, body, headR, torsoR, neckY, slotId)
+  }
 
   parts.standY = legLen + legR
   parts.canSit = false   // 安安站著走動就好，不套寵物的坐下動畫

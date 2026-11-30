@@ -28,7 +28,7 @@ export default function ShopScreen({ onNavigate }) {
   const anyPetEquipped = (item) => Object.values(petEquipment).some(arr => arr.includes(item.id))
   const isAnyEquipped = (item) =>
     item.category === 'home' ? isHomePlaced(item)
-    : item.category === 'anan' ? avatarConfig.accessory === item.id
+    : item.category === 'anan' ? avatarConfig.accessories?.[item.slot] === item.id
     : anyPetEquipped(item)
 
   const filtered = SHOP_ITEMS.filter((i) => i.category === category)

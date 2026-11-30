@@ -10,6 +10,11 @@ import { SHOP_ITEMS } from '../data/shop'
 import './AvatarCreatorScreen.css'
 
 const ANAN_ITEMS = SHOP_ITEMS.filter((i) => i.category === 'anan')
+const ACCESSORY_SLOTS = [
+  { id: 'head', label: '頭上' },
+  { id: 'face', label: '臉上' },
+  { id: 'neck', label: '脖子' },
+]
 
 const HAIR_STYLES = [
   { id: 'long', label: '長髮', emoji: '👧' },
@@ -57,6 +62,8 @@ export default function AvatarCreatorScreen({ onNavigate }) {
   const stateRef = useRef(null)
 
   const patch = (p) => setDraft((d) => ({ ...d, ...p }))
+  const setAccessory = (slot, itemId) =>
+    setDraft((d) => ({ ...d, accessories: { ...d.accessories, [slot]: itemId } }))
 
   // ── 預覽場景：只建一次 ──
   useEffect(() => {
@@ -163,26 +170,36 @@ export default function AvatarCreatorScreen({ onNavigate }) {
           <Swatches colors={SHOE_SWATCHES} value={draft.shoeColor} onChange={(v) => patch({ shoeColor: v })} />
         </div>
 
-        <div className="avc-section">
-          <div className="avc-section-label">穿搭配件</div>
-          <div className="avc-accessories">
-            <button className={`avc-accessory ${!draft.accessory ? 'active' : ''}`}
-              onClick={() => patch({ accessory: null })}>
-              🚫<span>不戴</span>
-            </button>
-            {ANAN_ITEMS.map((item) => {
-              const owned = ownedItems.includes(item.id)
-              return (
-                <button key={item.id}
-                  className={`avc-accessory ${draft.accessory === item.id ? 'active' : ''} ${!owned ? 'locked' : ''}`}
-                  onClick={() => owned ? patch({ accessory: item.id }) : onNavigate('shop')}>
-                  <span className="avc-accessory-emoji">{owned ? item.emoji : '🔒'}</span>
-                  <span>{owned ? item.name : `💰${item.price}`}</span>
+        {ACCESSORY_SLOTS.map((slotDef) => {
+          const items = ANAN_ITEMS.filter((i) => i.slot === slotDef.id)
+          if (!items.length) return null
+          const current = draft.accessories?.[slotDef.id] ?? null
+          return (
+            <div className="avc-section" key={slotDef.id}>
+              <div className="avc-section-label">穿搭配件 · {slotDef.label}</div>
+              <div className="avc-accessories">
+                <button className={`avc-accessory ${!current ? 'active' : ''}`}
+                  onClick={() => setAccessory(slotDef.id, null)}>
+                  🚫<span>不戴</span>
                 </button>
-              )
-            })}
-          </div>
-          <div className="avc-accessory-hint">還沒買的點一下會帶你去商店「安安穿搭」分類</div>
+                {items.map((item) => {
+                  const owned = ownedItems.includes(item.id)
+                  return (
+                    <button key={item.id}
+                      className={`avc-accessory ${current === item.id ? 'active' : ''} ${!owned ? 'locked' : ''}`}
+                      onClick={() => owned ? setAccessory(slotDef.id, item.id) : onNavigate('shop')}>
+                      <span className="avc-accessory-emoji">{owned ? item.emoji : '🔒'}</span>
+                      <span>{owned ? item.name : `💰${item.price}`}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        })}
+
+        <div className="avc-section">
+          <div className="avc-accessory-hint">頭上/臉上/脖子三個部位可以同時戴，還沒買的點一下會帶你去商店「安安穿搭」分類</div>
         </div>
       </motion.div>
 
