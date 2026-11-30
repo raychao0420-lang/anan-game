@@ -183,6 +183,10 @@ export function buildAvatar(config = {}) {
   const neckY = shoulderY + headR * 0.22
   const head = new THREE.Group()
   head.position.set(0, neckY + headR * 0.95, s * 0.012)
+  // 整顆頭用 group scale 壓一下：原本是正圓球，看起來像球不像臉——
+  // 參考動森（臉偏扁平、正面看圓但深度較薄）跟皮克敏（頭偏蛋形，直向比橫向長一點），
+  // 深度壓扁＋略瘦略高，頭裡所有東西（五官/頭髮/配件）跟著等比例縮放，不用逐個重新算位置
+  head.scale.set(0.94, 1.04, 0.88)
   body.add(head)
   parts.head = head
   outline(put(body, capsule(torsoR * 0.42, headR * 0.5), mSkin,
