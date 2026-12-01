@@ -139,14 +139,20 @@ export function buildAvatar(config = {}) {
   g.add(body)
   parts.body = body
 
-  // ── 腿：兩條直直站著的膠囊腿，故意縮短（跟寵物一樣「大頭短腿」才可愛，不要畫成寫實比例的人）──
+  // ── 腿：故意縮短（跟寵物一樣「大頭短腿」才可愛，不要畫成寫實比例的人）──
+  // 原本用膠囊（整條粗細一樣），跟手臂改之前一樣是根圓柱——改成上粗下細的錐度圓柱
+  // （大腿根部粗、腳踝細），銜接裙子那端再補一顆球蓋住圓柱平的切面，參考皮克敏的腿有自然的錐形
   const legR = s * 0.09 * build
   const legLen = s * 0.26
   const legY = legLen * 0.5 + legR
   for (const sx of [-1, 1]) {
-    const leg = put(body, capsule(legR, legLen * 0.6), mSkin, sx * s * 0.095, legY, 0)
+    const legTopR = legR * 1.15, legBotR = legR * 0.78
+    const legH = legLen * 0.62
+    const leg = put(body, new THREE.CylinderGeometry(legTopR, legBotR, legH, 12, 1), mSkin,
+      sx * s * 0.095, legY, 0)
     outline(leg, 1.08)
     parts.legs.push(leg)
+    put(body, ball(legTopR * 0.9, 10), mSkin, sx * s * 0.095, legY + legH * 0.5, 0)
     // 鞋子：腳掌貼地的小橢圓＋一條深色鞋帶橫條，看起來才像「一雙鞋」不是一個色塊
     put(body, ball(legR * 1.3, 10), mShoe, sx * s * 0.095, s * 0.035, s * 0.04, [1.2, 0.68, 1.4])
     put(body, new THREE.BoxGeometry(legR * 2, legR * 0.32, legR * 0.7), toon(shade(c.shoeColor, -0.3)),
